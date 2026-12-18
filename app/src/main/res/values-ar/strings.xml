@@ -15,7 +15,7 @@
     <string name="reminder_off">التذكير متوقف</string>
     <string name="at_prayer_time">عند وقت الصلاة</string>
     <string name="min_before">قبل %1$d دقيقة</string>
-    <string name="sound_soft">نغمة هادئة</string>
+    <string name="sound_soft">تذكير – Sheikh Hussain Manbai</string>
     <string name="sound_custom">صوتي (أذان / الله أكبر)</string>
     <string name="sound_custom_short">صوتي</string>
     <string name="sound_silent">إشعار فقط</string>
@@ -59,4 +59,26 @@
     <string name="stop">إيقاف</string>
     <string name="channel_name">تذكيرات الصلاة</string>
     <string name="sec_general">عام</string>
+    <string name="sound_adhan">الأذان كاملاً</string>
+    <string name="sound_takbir">الله أكبر (قصير)</string>
+    <string name="sound_soft_short">تذكير</string>
+    <string name="reminders_on">التذكيرات مفعّلة</string>
+    <string name="reminders_all_off">كل التذكيرات متوقفة</string>
+    <string name="permissions">الأذونات:</string>
+    <string name="perm_battery">البطارية</string>
+    <string name="perm_alarm">المنبه</string>
+    <string name="perm_notif">الإشعارات</string>
+    <string name="tomorrow">غداً</string>
+    <string name="sunrise">الشروق</string>
+    <string name="sunrise_note">لا صلاة عند الشروق</string>
+    <string name="test_adhan">تجربة الأذان</string>
+    <string name="test_takbir">تجربة الله أكبر</string>
+    <string name="test_reminder">تجربة التذكير</string>
+    <string name="sec_credits">شكر وتقدير</string>
+    <string name="credit_reminder">صوت التذكير: Sheikh Hussain Manbai</string>
+    <string name="credit_adhan">الأذان: مشاري راشد العفاسي · أذان الفجر: ناصر القطامي</string>
+    <string name="created_by">من إعداد</string>
+    <string name="in_hms">بعد %1$s</string>
+    <string name="battery_hint">اسمح للتطبيق بالعمل في الخلفية لترنّ التذكيرات في وقتها.</string>
+    <string name="fajr_note">في الفجر يُشغَّل أذان الفجر.</string>
 </resources>

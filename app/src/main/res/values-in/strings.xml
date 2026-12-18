@@ -15,7 +15,7 @@
     <string name="reminder_off">Pengingat mati</string>
     <string name="at_prayer_time">Saat waktu salat</string>
     <string name="min_before">%1$d menit sebelum</string>
-    <string name="sound_soft">Nada lembut</string>
+    <string name="sound_soft">Pengingat – Sheikh Hussain Manbai</string>
     <string name="sound_custom">Suara saya (Azan / Allahu Akbar)</string>
     <string name="sound_custom_short">Suara saya</string>
     <string name="sound_silent">Hanya notifikasi</string>
@@ -59,4 +59,26 @@
     <string name="stop">Berhenti</string>
     <string name="channel_name">Pengingat salat</string>
     <string name="sec_general">Umum</string>
+    <string name="sound_adhan">Azan lengkap</string>
+    <string name="sound_takbir">Allahu Akbar (pendek)</string>
+    <string name="sound_soft_short">Pengingat</string>
+    <string name="reminders_on">Pengingat aktif</string>
+    <string name="reminders_all_off">Semua pengingat mati</string>
+    <string name="permissions">Izin:</string>
+    <string name="perm_battery">Baterai</string>
+    <string name="perm_alarm">Alarm</string>
+    <string name="perm_notif">Notifikasi</string>
+    <string name="tomorrow">Besok</string>
+    <string name="sunrise">Terbit</string>
+    <string name="sunrise_note">Tidak ada salat saat matahari terbit</string>
+    <string name="test_adhan">Tes azan</string>
+    <string name="test_takbir">Tes Allahu Akbar</string>
+    <string name="test_reminder">Tes pengingat</string>
+    <string name="sec_credits">Kredit</string>
+    <string name="credit_reminder">Suara pengingat: Sheikh Hussain Manbai</string>
+    <string name="credit_adhan">Azan: Mishary Rashid Alafasy · Azan Subuh: Nasser Al-Qatami</string>
+    <string name="created_by">Dibuat oleh</string>
+    <string name="in_hms">%1$s lagi</string>
+    <string name="battery_hint">Izinkan aplikasi berjalan di latar belakang agar pengingat berbunyi tepat waktu.</string>
+    <string name="fajr_note">Saat Subuh, azan lengkap memutar azan Subuh.</string>
 </resources>

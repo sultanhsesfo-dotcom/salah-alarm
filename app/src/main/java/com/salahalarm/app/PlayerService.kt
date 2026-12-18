@@ -42,16 +42,21 @@ class PlayerService : Service() {
         }
 
         val prefs = Prefs(this)
-        val testCustom = intent?.getBooleanExtra(EXTRA_TEST_CUSTOM, false) ?: false
-        val mode = if (test) (if (testCustom) SoundMode.CUSTOM else SoundMode.SOFT) else prefs.sound(prayer)
+        val testMode = intent?.getStringExtra(EXTRA_TEST_MODE)
+            ?.let { runCatching { SoundMode.valueOf(it) }.getOrNull() } ?: SoundMode.SOFT
+        val mode = if (test) testMode else prefs.sound(prayer)
         if (mode == SoundMode.SILENT || mode == SoundMode.OFF) {
             // Leave a normal notification and stop the service.
             stopEverything(remove = true)
             notifyOnly(this, prayer, prayerTime)
             return START_NOT_STICKY
         }
-        val uri = if (mode == SoundMode.CUSTOM && prefs.customUri != null)
-            Uri.parse(prefs.customUri) else softUri(this)
+        val uri = when {
+            mode == SoundMode.CUSTOM && prefs.customUri != null -> Uri.parse(prefs.customUri)
+            mode == SoundMode.ADHAN -> rawUri(this, if (prayer == 0) R.raw.adhan_fajr else R.raw.adhan_full)
+            mode == SoundMode.TAKBIR -> rawUri(this, R.raw.takbir_short)
+            else -> softUri(this)
+        }
 
         if (!play(uri) && uri != softUri(this)) {
             play(softUri(this)) // fall back to built-in tone if the file is missing
@@ -93,7 +98,9 @@ class PlayerService : Service() {
 
     companion object {
         const val ACTION_STOP = "com.salahalarm.app.STOP"
-        const val EXTRA_TEST_CUSTOM = "testCustom"
+        const val EXTRA_TEST_MODE = "testMode"
+
+        fun rawUri(c: Context, res: Int): Uri = Uri.parse("android.resource://${c.packageName}/$res")
         private const val CHANNEL = "salah_alarm"
         private const val NOTIF_ID = 7
 

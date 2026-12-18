@@ -15,7 +15,7 @@
     <string name="reminder_off">রিমাইন্ডার বন্ধ</string>
     <string name="at_prayer_time">নামাজের সময়ে</string>
     <string name="min_before">%1$d মিনিট আগে</string>
-    <string name="sound_soft">নরম সুর</string>
+    <string name="sound_soft">রিমাইন্ডার – Sheikh Hussain Manbai</string>
     <string name="sound_custom">আমার শব্দ (আজান / আল্লাহু আকবার)</string>
     <string name="sound_custom_short">আমার শব্দ</string>
     <string name="sound_silent">শুধু নোটিফিকেশন</string>
@@ -59,4 +59,26 @@
     <string name="stop">বন্ধ করুন</string>
     <string name="channel_name">নামাজের রিমাইন্ডার</string>
     <string name="sec_general">সাধারণ</string>
+    <string name="sound_adhan">পূর্ণ আজান</string>
+    <string name="sound_takbir">আল্লাহু আকবার (ছোট)</string>
+    <string name="sound_soft_short">রিমাইন্ডার</string>
+    <string name="reminders_on">রিমাইন্ডার চালু</string>
+    <string name="reminders_all_off">সব রিমাইন্ডার বন্ধ</string>
+    <string name="permissions">অনুমতি:</string>
+    <string name="perm_battery">ব্যাটারি</string>
+    <string name="perm_alarm">অ্যালার্ম</string>
+    <string name="perm_notif">নোটিফিকেশন</string>
+    <string name="tomorrow">আগামীকাল</string>
+    <string name="sunrise">সূর্যোদয়</string>
+    <string name="sunrise_note">সূর্যোদয়ে নামাজ নেই</string>
+    <string name="test_adhan">আজান পরীক্ষা</string>
+    <string name="test_takbir">আল্লাহু আকবার পরীক্ষা</string>
+    <string name="test_reminder">রিমাইন্ডার পরীক্ষা</string>
+    <string name="sec_credits">কৃতজ্ঞতা</string>
+    <string name="credit_reminder">রিমাইন্ডারের কণ্ঠ: Sheikh Hussain Manbai</string>
+    <string name="credit_adhan">আজান: মিশারি রাশিদ আল-আফাসি · ফজরের আজান: নাসের আল-কাতামি</string>
+    <string name="created_by">তৈরি করেছেন</string>
+    <string name="in_hms">%1$s পরে</string>
+    <string name="battery_hint">রিমাইন্ডার ঠিক সময়ে বাজাতে অ্যাপটিকে ব্যাকগ্রাউন্ডে চলতে দিন।</string>
+    <string name="fajr_note">ফজরে পূর্ণ আজান হিসেবে ফজরের আজান বাজবে।</string>
 </resources>

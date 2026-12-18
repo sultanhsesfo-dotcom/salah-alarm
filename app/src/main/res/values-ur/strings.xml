@@ -15,7 +15,7 @@
     <string name="reminder_off">یاددہانی بند</string>
     <string name="at_prayer_time">نماز کے وقت</string>
     <string name="min_before">%1$d منٹ پہلے</string>
-    <string name="sound_soft">نرم آواز</string>
+    <string name="sound_soft">یاددہانی – Sheikh Hussain Manbai</string>
     <string name="sound_custom">میری آواز (اذان / اللہ اکبر)</string>
     <string name="sound_custom_short">میری آواز</string>
     <string name="sound_silent">صرف اطلاع</string>
@@ -59,4 +59,26 @@
     <string name="stop">بند کریں</string>
     <string name="channel_name">نماز کی یاددہانیاں</string>
     <string name="sec_general">عام</string>
+    <string name="sound_adhan">مکمل اذان</string>
+    <string name="sound_takbir">اللہ اکبر (مختصر)</string>
+    <string name="sound_soft_short">یاددہانی</string>
+    <string name="reminders_on">یاددہانیاں آن ہیں</string>
+    <string name="reminders_all_off">تمام یاددہانیاں بند ہیں</string>
+    <string name="permissions">اجازتیں:</string>
+    <string name="perm_battery">بیٹری</string>
+    <string name="perm_alarm">الارم</string>
+    <string name="perm_notif">اطلاعات</string>
+    <string name="tomorrow">کل</string>
+    <string name="sunrise">طلوعِ آفتاب</string>
+    <string name="sunrise_note">طلوع کے وقت نماز نہیں</string>
+    <string name="test_adhan">اذان آزمائیں</string>
+    <string name="test_takbir">اللہ اکبر آزمائیں</string>
+    <string name="test_reminder">یاددہانی آزمائیں</string>
+    <string name="sec_credits">شکریہ</string>
+    <string name="credit_reminder">یاددہانی کی آواز: Sheikh Hussain Manbai</string>
+    <string name="credit_adhan">اذان: مشاری راشد العفاسی · فجر کی اذان: ناصر القطامی</string>
+    <string name="created_by">تیار کردہ</string>
+    <string name="in_hms">%1$s میں</string>
+    <string name="battery_hint">یاددہانی وقت پر بجنے کے لیے ایپ کو پس منظر میں چلنے دیں۔</string>
+    <string name="fajr_note">فجر کے وقت مکمل اذان، فجر کی اذان ہوگی۔</string>
 </resources>

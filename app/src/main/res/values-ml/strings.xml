@@ -15,7 +15,7 @@
     <string name="reminder_off">ഓർമ്മപ്പെടുത്തൽ ഓഫ്</string>
     <string name="at_prayer_time">നമസ്കാര സമയത്ത്</string>
     <string name="min_before">%1$d മിനിറ്റ് മുമ്പ്</string>
-    <string name="sound_soft">മൃദുവായ ശബ്ദം</string>
+    <string name="sound_soft">ഓർമ്മപ്പെടുത്തൽ – Sheikh Hussain Manbai</string>
     <string name="sound_custom">എന്റെ ശബ്ദം (ബാങ്ക് / അല്ലാഹു അക്ബർ)</string>
     <string name="sound_custom_short">എന്റെ ശബ്ദം</string>
     <string name="sound_silent">അറിയിപ്പ് മാത്രം</string>
@@ -59,4 +59,26 @@
     <string name="stop">നിർത്തുക</string>
     <string name="channel_name">നമസ്കാര ഓർമ്മപ്പെടുത്തലുകൾ</string>
     <string name="sec_general">പൊതുവായവ</string>
+    <string name="sound_adhan">മുഴുവൻ ബാങ്ക്</string>
+    <string name="sound_takbir">അല്ലാഹു അക്ബർ (ചെറുത്)</string>
+    <string name="sound_soft_short">ഓർമ്മപ്പെടുത്തൽ</string>
+    <string name="reminders_on">ഓർമ്മപ്പെടുത്തലുകൾ ഓൺ</string>
+    <string name="reminders_all_off">എല്ലാ ഓർമ്മപ്പെടുത്തലുകളും ഓഫ്</string>
+    <string name="permissions">അനുമതികൾ:</string>
+    <string name="perm_battery">ബാറ്ററി</string>
+    <string name="perm_alarm">അലാറം</string>
+    <string name="perm_notif">അറിയിപ്പുകൾ</string>
+    <string name="tomorrow">നാളെ</string>
+    <string name="sunrise">സൂര്യോദയം</string>
+    <string name="sunrise_note">സൂര്യോദയത്തിൽ നമസ്കാരമില്ല</string>
+    <string name="test_adhan">ബാങ്ക് പരീക്ഷിക്കുക</string>
+    <string name="test_takbir">അല്ലാഹു അക്ബർ പരീക്ഷിക്കുക</string>
+    <string name="test_reminder">ഓർമ്മപ്പെടുത്തൽ പരീക്ഷിക്കുക</string>
+    <string name="sec_credits">നന്ദി</string>
+    <string name="credit_reminder">ഓർമ്മപ്പെടുത്തൽ ശബ്ദം: Sheikh Hussain Manbai</string>
+    <string name="credit_adhan">ബാങ്ക്: മിശാരി റാശിദ് അൽ-അഫാസി · സുബ്ഹ് ബാങ്ക്: നാസർ അൽ-ഖതാമി</string>
+    <string name="created_by">തയ്യാറാക്കിയത്</string>
+    <string name="in_hms">%1$s കഴിഞ്ഞ്</string>
+    <string name="battery_hint">ഓർമ്മപ്പെടുത്തലുകൾ കൃത്യസമയത്ത് കേൾക്കാൻ ആപ്പിനെ പശ്ചാത്തലത്തിൽ പ്രവർത്തിക്കാൻ അനുവദിക്കുക.</string>
+    <string name="fajr_note">സുബ്ഹിന് മുഴുവൻ ബാങ്ക് സുബ്ഹ് ബാങ്കായി കേൾക്കും.</string>
 </resources>

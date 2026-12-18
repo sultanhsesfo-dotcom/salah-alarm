@@ -16,7 +16,7 @@
     <string name="reminder_off">Reminder off</string>
     <string name="at_prayer_time">At prayer time</string>
     <string name="min_before">%1$d min before</string>
-    <string name="sound_soft">Soft tone</string>
+    <string name="sound_soft">Reminder – Sheikh Hussain Manbai</string>
     <string name="sound_custom">My sound (Adhan / Allahu Akbar)</string>
     <string name="sound_custom_short">My sound</string>
     <string name="sound_silent">Notification only</string>
@@ -60,4 +60,26 @@
     <string name="stop">Stop</string>
     <string name="channel_name">Prayer reminders</string>
     <string name="sec_general">General</string>
+    <string name="sound_adhan">Full Adhan</string>
+    <string name="sound_takbir">Allahu Akbar (short)</string>
+    <string name="sound_soft_short">Reminder</string>
+    <string name="reminders_on">Reminders are on</string>
+    <string name="reminders_all_off">All reminders are off</string>
+    <string name="permissions">Permissions:</string>
+    <string name="perm_battery">Battery</string>
+    <string name="perm_alarm">Alarm</string>
+    <string name="perm_notif">Notifications</string>
+    <string name="tomorrow">Tomorrow</string>
+    <string name="sunrise">Sunrise</string>
+    <string name="sunrise_note">No prayer at sunrise</string>
+    <string name="test_adhan">Test Adhan</string>
+    <string name="test_takbir">Test Allahu Akbar</string>
+    <string name="test_reminder">Test reminder</string>
+    <string name="sec_credits">Credits</string>
+    <string name="credit_reminder">Reminder voice: Sheikh Hussain Manbai</string>
+    <string name="credit_adhan">Adhan: Mishary Rashid Alafasy · Fajr Adhan: Nasser Al-Qatami</string>
+    <string name="created_by">Created by</string>
+    <string name="in_hms">in %1$s</string>
+    <string name="battery_hint">Allow Salah Alarm to run in the background so reminders ring on time.</string>
+    <string name="fajr_note">At Fajr, Full Adhan plays the Fajr Adhan.</string>
 </resources>

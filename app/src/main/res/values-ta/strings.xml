@@ -15,7 +15,7 @@
     <string name="reminder_off">நினைவூட்டல் ஆஃப்</string>
     <string name="at_prayer_time">தொழுகை நேரத்தில்</string>
     <string name="min_before">%1$d நிமிடம் முன்</string>
-    <string name="sound_soft">மென்மையான ஒலி</string>
+    <string name="sound_soft">நினைவூட்டல் – Sheikh Hussain Manbai</string>
     <string name="sound_custom">என் ஒலி (அதான் / அல்லாஹு அக்பர்)</string>
     <string name="sound_custom_short">என் ஒலி</string>
     <string name="sound_silent">அறிவிப்பு மட்டும்</string>
@@ -59,4 +59,26 @@
     <string name="stop">நிறுத்து</string>
     <string name="channel_name">தொழுகை நினைவூட்டல்கள்</string>
     <string name="sec_general">பொது</string>
+    <string name="sound_adhan">முழு பாங்கு</string>
+    <string name="sound_takbir">அல்லாஹு அக்பர் (சுருக்கம்)</string>
+    <string name="sound_soft_short">நினைவூட்டல்</string>
+    <string name="reminders_on">நினைவூட்டல்கள் ஆன்</string>
+    <string name="reminders_all_off">அனைத்து நினைவூட்டல்களும் ஆஃப்</string>
+    <string name="permissions">அனுமதிகள்:</string>
+    <string name="perm_battery">பேட்டரி</string>
+    <string name="perm_alarm">அலாரம்</string>
+    <string name="perm_notif">அறிவிப்புகள்</string>
+    <string name="tomorrow">நாளை</string>
+    <string name="sunrise">சூரிய உதயம்</string>
+    <string name="sunrise_note">சூரிய உதயத்தில் தொழுகை இல்லை</string>
+    <string name="test_adhan">பாங்கு சோதனை</string>
+    <string name="test_takbir">அல்லாஹு அக்பர் சோதனை</string>
+    <string name="test_reminder">நினைவூட்டல் சோதனை</string>
+    <string name="sec_credits">நன்றி</string>
+    <string name="credit_reminder">நினைவூட்டல் குரல்: Sheikh Hussain Manbai</string>
+    <string name="credit_adhan">பாங்கு: மிஷாரி ராஷித் அல்-அஃபாஸி · ஃபஜ்ர் பாங்கு: நாஸர் அல்-கதாமி</string>
+    <string name="created_by">உருவாக்கியவர்</string>
+    <string name="in_hms">இன்னும் %1$s</string>
+    <string name="battery_hint">நினைவூட்டல்கள் சரியான நேரத்தில் ஒலிக்க, இந்த ஆப் பின்னணியில் இயங்க அனுமதிக்கவும்.</string>
+    <string name="fajr_note">ஃபஜ்ர் நேரத்தில் முழு பாங்கு என்பது ஃபஜ்ர் பாங்காக ஒலிக்கும்.</string>
 </resources>

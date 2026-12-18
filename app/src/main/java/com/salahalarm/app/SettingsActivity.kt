@@ -102,18 +102,42 @@ class SettingsActivity : Activity() {
         col.addView(Ui.text(this, getString(R.string.my_sound_hint),
             12f, Ui.MUTED).apply { setPadding(dp(4), dp(4), 0, dp(8)) })
 
-        val tests = LinearLayout(this)
-        tests.addView(button(getString(R.string.test_soft), true) { test(false) },
-            LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginEnd = dp(6) })
-        tests.addView(button(getString(R.string.test_mine), true) { test(true) },
-            LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginStart = dp(6) })
-        col.addView(tests)
+        fun pair(a: Pair<Int, SoundMode>, b: Pair<Int, SoundMode>) = LinearLayout(this).apply {
+            addView(button(getString(a.first), true) { test(a.second) },
+                LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginEnd = dp(6) })
+            addView(button(getString(b.first), true) { test(b.second) },
+                LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginStart = dp(6) })
+        }
+        col.addView(pair(R.string.test_adhan to SoundMode.ADHAN, R.string.test_takbir to SoundMode.TAKBIR))
+        col.addView(pair(R.string.test_reminder to SoundMode.SOFT, R.string.test_mine to SoundMode.CUSTOM),
+            LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(10) })
+        col.addView(Ui.text(this, getString(R.string.fajr_note), 12f, Ui.MUTED).apply { setPadding(dp(4), dp(6), 0, 0) })
         col.addView(button(getString(R.string.stop_sound), false) {
             startService(Intent(this, PlayerService::class.java).setAction(PlayerService.ACTION_STOP))
         }, LinearLayout.LayoutParams(MATCH_PARENT, dp(48)).apply { topMargin = dp(10) })
 
         col.addView(section(getString(R.string.sec_good_to_know)))
         col.addView(Ui.text(this, getString(R.string.tips), 13f, Ui.TEXT).apply { setPadding(dp(4), 0, dp(4), 0); setLineSpacing(dp(3).toFloat(), 1f) })
+
+        col.addView(section(getString(R.string.sec_credits)))
+        val credits = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = Ui.rounded(this@SettingsActivity, Ui.CARD, 14)
+            setPadding(dp(18), dp(14), dp(18), dp(14))
+        }
+        credits.addView(Ui.text(this, getString(R.string.credit_reminder), 14f, Ui.TEXT, true))
+        credits.addView(Ui.text(this, "instagram.com/asaam.pro", 14f, Ui.GREEN).apply {
+            setPadding(0, dp(2), 0, dp(10))
+            setOnClickListener { openUrl("https://www.instagram.com/asaam.pro") }
+        })
+        credits.addView(Ui.text(this, getString(R.string.credit_adhan), 14f, Ui.TEXT).apply { setPadding(0, 0, 0, dp(10)) })
+        credits.addView(Ui.text(this, getString(R.string.created_by), 12f, Ui.MUTED))
+        credits.addView(Ui.text(this, "sultan.elg@gmail.com", 14f, Ui.GREEN).apply {
+            setOnClickListener { openUrl("mailto:sultan.elg@gmail.com") }
+        })
+        val ver = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: ""
+        credits.addView(Ui.text(this, "Salah Alarm v$ver", 12f, Ui.MUTED).apply { setPadding(0, dp(10), 0, 0) })
+        col.addView(credits)
 
         return ScrollView(this).apply { setBackgroundColor(Ui.BG); addView(col, MATCH_PARENT, WRAP_CONTENT) }
     }
@@ -172,13 +196,17 @@ class SettingsActivity : Activity() {
             }.show()
     }
 
-    private fun test(custom: Boolean) {
-        if (custom && prefs.customUri == null) {
+    private fun openUrl(u: String) {
+        runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u))) }
+    }
+
+    private fun test(mode: SoundMode) {
+        if (mode == SoundMode.CUSTOM && prefs.customUri == null) {
             Toast.makeText(this, R.string.choose_file_first, Toast.LENGTH_SHORT).show(); return
         }
         startForegroundService(Intent(this, PlayerService::class.java)
             .putExtra(Scheduler.EXTRA_PRAYER, -1)
-            .putExtra(PlayerService.EXTRA_TEST_CUSTOM, custom))
+            .putExtra(PlayerService.EXTRA_TEST_MODE, mode.name))
     }
 
     private fun pickSound() {

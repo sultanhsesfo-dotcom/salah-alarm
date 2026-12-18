@@ -15,7 +15,7 @@
     <string name="reminder_off">याद बंद</string>
     <string name="at_prayer_time">नमाज़ के समय</string>
     <string name="min_before">%1$d मिनट पहले</string>
-    <string name="sound_soft">धीमी आवाज़</string>
+    <string name="sound_soft">याद – Sheikh Hussain Manbai</string>
     <string name="sound_custom">मेरी आवाज़ (अज़ान / अल्लाहु अकबर)</string>
     <string name="sound_custom_short">मेरी आवाज़</string>
     <string name="sound_silent">सिर्फ़ सूचना</string>
@@ -59,4 +59,26 @@
     <string name="stop">बंद करें</string>
     <string name="channel_name">नमाज़ की याद</string>
     <string name="sec_general">सामान्य</string>
+    <string name="sound_adhan">पूरी अज़ान</string>
+    <string name="sound_takbir">अल्लाहु अकबर (छोटा)</string>
+    <string name="sound_soft_short">याद</string>
+    <string name="reminders_on">याद चालू है</string>
+    <string name="reminders_all_off">सभी याद बंद हैं</string>
+    <string name="permissions">अनुमतियाँ:</string>
+    <string name="perm_battery">बैटरी</string>
+    <string name="perm_alarm">अलार्म</string>
+    <string name="perm_notif">सूचनाएँ</string>
+    <string name="tomorrow">कल</string>
+    <string name="sunrise">सूर्योदय</string>
+    <string name="sunrise_note">सूर्योदय पर नमाज़ नहीं</string>
+    <string name="test_adhan">अज़ान सुनें</string>
+    <string name="test_takbir">अल्लाहु अकबर सुनें</string>
+    <string name="test_reminder">याद सुनें</string>
+    <string name="sec_credits">आभार</string>
+    <string name="credit_reminder">याद की आवाज़: Sheikh Hussain Manbai</string>
+    <string name="credit_adhan">अज़ान: मिशारी राशिद अल-अफ़ासी · फ़ज्र अज़ान: नासिर अल-क़तामी</string>
+    <string name="created_by">बनाने वाले</string>
+    <string name="in_hms">%1$s में</string>
+    <string name="battery_hint">याद समय पर बजे, इसके लिए ऐप को बैकग्राउंड में चलने दें।</string>
+    <string name="fajr_note">फ़ज्र पर पूरी अज़ान, फ़ज्र की अज़ान बजेगी।</string>
 </resources>

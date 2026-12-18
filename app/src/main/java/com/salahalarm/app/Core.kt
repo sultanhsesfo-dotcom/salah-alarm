@@ -15,7 +15,9 @@ import java.util.Date
 
 /** Sound choice for each prayer. */
 enum class SoundMode(val labelRes: Int, val shortRes: Int) {
-    SOFT(R.string.sound_soft, R.string.sound_soft),
+    ADHAN(R.string.sound_adhan, R.string.sound_adhan),
+    TAKBIR(R.string.sound_takbir, R.string.sound_takbir),
+    SOFT(R.string.sound_soft, R.string.sound_soft_short),
     CUSTOM(R.string.sound_custom, R.string.sound_custom_short),
     SILENT(R.string.sound_silent, R.string.sound_silent),
     OFF(R.string.sound_off, R.string.sound_off)
@@ -73,6 +75,16 @@ class Prefs(context: Context) {
     fun setSound(i: Int, m: SoundMode) = sp.edit().putString("sound_$i", m.name).apply()
 
     fun before(i: Int): Int = sp.getInt("before_$i", 10)
+
+    /** Master switch for all reminders. */
+    var enabled: Boolean
+        get() = sp.getBoolean("enabled", true)
+        set(v) = sp.edit().putBoolean("enabled", v).apply()
+
+    /** Last sound used before a prayer was switched off with the bell. */
+    fun lastSound(i: Int): SoundMode =
+        runCatching { SoundMode.valueOf(sp.getString("last_$i", SoundMode.SOFT.name)!!) }.getOrDefault(SoundMode.SOFT)
+    fun setLastSound(i: Int, m: SoundMode) = sp.edit().putString("last_$i", m.name).apply()
     fun setBefore(i: Int, min: Int) = sp.edit().putInt("before_$i", min).apply()
 }
 
@@ -87,6 +99,13 @@ object PrayerCalc {
         val pt = PrayerTimes(Coordinates(p.lat, p.lon), DateComponents.from(day), params)
         return listOf(pt.fajr, pt.dhuhr, pt.asr, pt.maghrib, pt.isha)
     }
+
+    fun sunrise(context: Context, day: Date): Date {
+        val p = Prefs(context)
+        val method = runCatching { CalculationMethod.valueOf(p.method) }
+            .getOrDefault(CalculationMethod.MUSLIM_WORLD_LEAGUE)
+        return PrayerTimes(Coordinates(p.lat, p.lon), DateComponents.from(day), method.parameters).sunrise
+    }
 }
 
 data class NextAlarm(val prayer: Int, val prayerTime: Long, val ringAt: Long)
@@ -98,6 +117,7 @@ object Scheduler {
     /** Finds the next alarm across today and the next two days. */
     fun findNext(context: Context, now: Long = System.currentTimeMillis()): NextAlarm? {
         val p = Prefs(context)
+        if (!p.enabled) return null
         var best: NextAlarm? = null
         for (offset in 0..2) {
             val cal = Calendar.getInstance()

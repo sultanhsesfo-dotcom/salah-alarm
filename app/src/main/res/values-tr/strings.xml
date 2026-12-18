@@ -15,7 +15,7 @@
     <string name="reminder_off">Hatırlatma kapalı</string>
     <string name="at_prayer_time">Namaz vaktinde</string>
     <string name="min_before">%1$d dk önce</string>
-    <string name="sound_soft">Yumuşak ton</string>
+    <string name="sound_soft">Hatırlatma – Sheikh Hussain Manbai</string>
     <string name="sound_custom">Benim sesim (Ezan / Allahu Ekber)</string>
     <string name="sound_custom_short">Benim sesim</string>
     <string name="sound_silent">Yalnızca bildirim</string>
@@ -59,4 +59,26 @@
     <string name="stop">Durdur</string>
     <string name="channel_name">Namaz hatırlatmaları</string>
     <string name="sec_general">Genel</string>
+    <string name="sound_adhan">Tam ezan</string>
+    <string name="sound_takbir">Allahu Ekber (kısa)</string>
+    <string name="sound_soft_short">Hatırlatma</string>
+    <string name="reminders_on">Hatırlatmalar açık</string>
+    <string name="reminders_all_off">Tüm hatırlatmalar kapalı</string>
+    <string name="permissions">İzinler:</string>
+    <string name="perm_battery">Pil</string>
+    <string name="perm_alarm">Alarm</string>
+    <string name="perm_notif">Bildirimler</string>
+    <string name="tomorrow">Yarın</string>
+    <string name="sunrise">Güneş</string>
+    <string name="sunrise_note">Güneş doğarken namaz yok</string>
+    <string name="test_adhan">Ezanı dene</string>
+    <string name="test_takbir">Allahu Ekber’i dene</string>
+    <string name="test_reminder">Hatırlatmayı dene</string>
+    <string name="sec_credits">Teşekkürler</string>
+    <string name="credit_reminder">Hatırlatma sesi: Sheikh Hussain Manbai</string>
+    <string name="credit_adhan">Ezan: Mishary Rashid Alafasy · Sabah ezanı: Nasser Al-Qatami</string>
+    <string name="created_by">Hazırlayan</string>
+    <string name="in_hms">%1$s sonra</string>
+    <string name="battery_hint">Hatırlatmaların zamanında çalması için uygulamanın arka planda çalışmasına izin verin.</string>
+    <string name="fajr_note">Sabah vaktinde tam ezan, sabah ezanını çalar.</string>
 </resources>

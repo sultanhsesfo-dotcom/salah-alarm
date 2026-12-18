@@ -15,8 +15,8 @@ import java.util.Date
 
 /** Sound choice for each prayer. */
 enum class SoundMode(val labelRes: Int, val shortRes: Int) {
-    ADHAN(R.string.sound_adhan, R.string.sound_adhan),
     TAKBIR(R.string.sound_takbir, R.string.sound_takbir),
+    ADHAN(R.string.sound_adhan, R.string.sound_adhan),
     SOFT(R.string.sound_soft, R.string.sound_soft_short),
     CUSTOM(R.string.sound_custom, R.string.sound_custom_short),
     SILENT(R.string.sound_silent, R.string.sound_silent),
@@ -69,9 +69,24 @@ class Prefs(context: Context) {
         get() = sp.getString("customName", null)
         set(v) = sp.edit().putString("customName", v).apply()
 
-    fun sound(i: Int): SoundMode =
-        runCatching { SoundMode.valueOf(sp.getString("sound_$i", SoundMode.SOFT.name)!!) }
-            .getOrDefault(SoundMode.SOFT)
+    fun sound(i: Int): SoundMode {
+        val m = runCatching { SoundMode.valueOf(sp.getString("sound_$i", SoundMode.TAKBIR.name)!!) }
+            .getOrDefault(SoundMode.TAKBIR)
+        return if (m == SoundMode.SOFT && !showSheikh) SoundMode.TAKBIR else m
+    }
+
+    /** Adhan voice: "MISHARY" or "NASSER". */
+    var voice: String
+        get() = sp.getString("voice", "MISHARY")!!
+        set(v) = sp.edit().putString("voice", v).apply()
+
+    /** Sheikh Hussain Manbai reminder can be removed from the list. */
+    var showSheikh: Boolean
+        get() = sp.getBoolean("showSheikh", true)
+        set(v) = sp.edit().putBoolean("showSheikh", v).apply()
+
+    fun availableModes(): List<SoundMode> =
+        SoundMode.values().filter { it != SoundMode.SOFT || showSheikh }
     fun setSound(i: Int, m: SoundMode) = sp.edit().putString("sound_$i", m.name).apply()
 
     fun before(i: Int): Int = sp.getInt("before_$i", 10)
@@ -83,7 +98,8 @@ class Prefs(context: Context) {
 
     /** Last sound used before a prayer was switched off with the bell. */
     fun lastSound(i: Int): SoundMode =
-        runCatching { SoundMode.valueOf(sp.getString("last_$i", SoundMode.SOFT.name)!!) }.getOrDefault(SoundMode.SOFT)
+        runCatching { SoundMode.valueOf(sp.getString("last_$i", SoundMode.TAKBIR.name)!!) }.getOrDefault(SoundMode.TAKBIR)
+            .let { if (it == SoundMode.SOFT && !showSheikh) SoundMode.TAKBIR else it }
     fun setLastSound(i: Int, m: SoundMode) = sp.edit().putString("last_$i", m.name).apply()
     fun setBefore(i: Int, min: Int) = sp.edit().putInt("before_$i", min).apply()
 }
@@ -105,6 +121,15 @@ object PrayerCalc {
         val method = runCatching { CalculationMethod.valueOf(p.method) }
             .getOrDefault(CalculationMethod.MUSLIM_WORLD_LEAGUE)
         return PrayerTimes(Coordinates(p.lat, p.lon), DateComponents.from(day), method.parameters).sunrise
+    }
+
+    /** Sunset = Maghrib without any method adjustment. */
+    fun sunset(context: Context, day: Date): Date {
+        val p = Prefs(context)
+        val params = runCatching { CalculationMethod.valueOf(p.method) }
+            .getOrDefault(CalculationMethod.MUSLIM_WORLD_LEAGUE).parameters
+        params.methodAdjustments = com.batoulapps.adhan.PrayerAdjustments()
+        return PrayerTimes(Coordinates(p.lat, p.lon), DateComponents.from(day), params).maghrib
     }
 }
 

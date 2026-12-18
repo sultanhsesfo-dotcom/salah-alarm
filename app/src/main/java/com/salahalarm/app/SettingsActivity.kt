@@ -18,6 +18,7 @@ import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.Button
+import android.widget.Switch
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -32,6 +33,9 @@ class SettingsActivity : Activity() {
     private lateinit var methodValue: TextView
     private lateinit var asrValue: TextView
     private lateinit var soundValue: TextView
+    private lateinit var voiceValue: TextView
+    private lateinit var voiceNote: TextView
+    private lateinit var sheikhSwitch: Switch
 
     private lateinit var langValue: TextView
 
@@ -98,6 +102,25 @@ class SettingsActivity : Activity() {
             12f, Ui.MUTED).apply { setPadding(dp(4), dp(4), 0, 0) })
 
         col.addView(section(getString(R.string.sec_sounds)))
+        row(getString(R.string.adhan_voice)) { chooseVoice() }.let { col.addView(it.first); voiceValue = it.second }
+        voiceNote = Ui.text(this, getString(R.string.nasser_fajr_note), 12f, Ui.MUTED).apply { setPadding(dp(4), dp(2), 0, dp(6)) }
+        col.addView(voiceNote)
+
+        val sheikhBox = LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            background = Ui.rounded(this@SettingsActivity, Ui.CARD, 14)
+            setPadding(dp(18), dp(12), dp(12), dp(12))
+        }
+        val sheikhTexts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        sheikhTexts.addView(Ui.text(this, getString(R.string.show_sheikh), 15f, Ui.TEXT, true))
+        sheikhTexts.addView(Ui.text(this, getString(R.string.show_sheikh_sub), 13f, Ui.MUTED))
+        sheikhBox.addView(sheikhTexts, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        sheikhSwitch = Switch(this).apply {
+            isChecked = prefs.showSheikh
+            setOnCheckedChangeListener { _, on -> prefs.showSheikh = on; refresh() }
+        }
+        sheikhBox.addView(sheikhSwitch)
+        col.addView(LinearLayout(this).apply { setPadding(0, dp(3), 0, dp(3)); addView(sheikhBox, MATCH_PARENT, WRAP_CONTENT) })
         row(getString(R.string.my_sound_file)) { pickSound() }.let { col.addView(it.first); soundValue = it.second }
         col.addView(Ui.text(this, getString(R.string.my_sound_hint),
             12f, Ui.MUTED).apply { setPadding(dp(4), dp(4), 0, dp(8)) })
@@ -149,7 +172,19 @@ class SettingsActivity : Activity() {
         methodValue.text = MainActivity.methodLabel(prefs.method)
         asrValue.text = getString(if (prefs.hanafi) R.string.asr_hanafi else R.string.asr_standard)
         soundValue.text = prefs.customName ?: getString(R.string.no_file)
+        voiceValue.text = getString(if (prefs.voice == "NASSER") R.string.voice_nasser else R.string.voice_mishary)
+        voiceNote.visibility = if (prefs.voice == "NASSER") View.VISIBLE else View.GONE
         Scheduler.scheduleNext(this)
+    }
+
+    private fun chooseVoice() {
+        val ids = listOf("MISHARY", "NASSER")
+        AlertDialog.Builder(this)
+            .setTitle(R.string.adhan_voice)
+            .setSingleChoiceItems(arrayOf(getString(R.string.voice_mishary), getString(R.string.voice_nasser)),
+                ids.indexOf(prefs.voice).coerceAtLeast(0)) { d, which ->
+                prefs.voice = ids[which]; d.dismiss(); refresh()
+            }.show()
     }
 
     private fun chooseLanguage() {

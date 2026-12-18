@@ -16,8 +16,8 @@
     <string name="at_prayer_time">नमाज़ के समय</string>
     <string name="min_before">%1$d मिनट पहले</string>
     <string name="sound_soft">याद – Sheikh Hussain Manbai</string>
-    <string name="sound_custom">मेरी आवाज़ (अज़ान / अल्लाहु अकबर)</string>
-    <string name="sound_custom_short">मेरी आवाज़</string>
+    <string name="sound_custom">अपनी रिंगटोन लगाएँ</string>
+    <string name="sound_custom_short">आपकी रिंगटोन</string>
     <string name="sound_silent">सिर्फ़ सूचना</string>
     <string name="sound_off">बंद</string>
     <string name="dlg_sound_title">%1$s याद की आवाज़</string>
@@ -76,9 +76,17 @@
     <string name="test_reminder">याद सुनें</string>
     <string name="sec_credits">आभार</string>
     <string name="credit_reminder">याद की आवाज़: Sheikh Hussain Manbai</string>
-    <string name="credit_adhan">अज़ान: मिशारी राशिद अल-अफ़ासी · फ़ज्र अज़ान: नासिर अल-क़तामी</string>
+    <string name="credit_adhan">अज़ान: मिशारी राशिद अल-अफ़ासी · नासिर अल-क़तामी</string>
     <string name="created_by">बनाने वाले</string>
     <string name="in_hms">%1$s में</string>
     <string name="battery_hint">याद समय पर बजे, इसके लिए ऐप को बैकग्राउंड में चलने दें।</string>
     <string name="fajr_note">फ़ज्र पर पूरी अज़ान, फ़ज्र की अज़ान बजेगी।</string>
+    <string name="adhan_voice">अज़ान की आवाज़</string>
+    <string name="voice_mishary">मिशारी राशिद अल-अफ़ासी</string>
+    <string name="voice_nasser">नासिर अल-क़तामी</string>
+    <string name="show_sheikh">Sheikh Hussain Manbai की याद दिखाएँ</string>
+    <string name="show_sheikh_sub">आवाज़ों की सूची से हटाने के लिए बंद करें</string>
+    <string name="sound_for_all">सभी नमाज़ों की आवाज़</string>
+    <string name="sunset">सूर्यास्त</string>
+    <string name="nasser_fajr_note">नासिर अल-क़तामी की फ़ज्र अज़ान अभी नहीं है, इसलिए फ़ज्र पर मिशारी की फ़ज्र अज़ान बजेगी।</string>
 </resources>

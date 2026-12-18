@@ -53,8 +53,13 @@ class PlayerService : Service() {
         }
         val uri = when {
             mode == SoundMode.CUSTOM && prefs.customUri != null -> Uri.parse(prefs.customUri)
-            mode == SoundMode.ADHAN -> rawUri(this, if (prayer == 0) R.raw.adhan_fajr else R.raw.adhan_full)
-            mode == SoundMode.TAKBIR -> rawUri(this, R.raw.takbir_short)
+            mode == SoundMode.ADHAN -> rawUri(this, when {
+                prayer == 0 -> R.raw.mishary_fajr  // only Fajr Adhan we have (Mishary)
+                prefs.voice == "NASSER" -> R.raw.nasser_adhan
+                else -> R.raw.mishary_adhan
+            })
+            mode == SoundMode.TAKBIR -> rawUri(this,
+                if (prefs.voice == "NASSER") R.raw.takbir_nasser else R.raw.takbir_mishary)
             else -> softUri(this)
         }
 

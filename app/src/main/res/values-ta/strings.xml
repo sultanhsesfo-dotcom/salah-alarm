@@ -16,8 +16,8 @@
     <string name="at_prayer_time">தொழுகை நேரத்தில்</string>
     <string name="min_before">%1$d நிமிடம் முன்</string>
     <string name="sound_soft">நினைவூட்டல் – Sheikh Hussain Manbai</string>
-    <string name="sound_custom">என் ஒலி (அதான் / அல்லாஹு அக்பர்)</string>
-    <string name="sound_custom_short">என் ஒலி</string>
+    <string name="sound_custom">உங்கள் ரிங்டோனை அமைக்கவும்</string>
+    <string name="sound_custom_short">உங்கள் ரிங்டோன்</string>
     <string name="sound_silent">அறிவிப்பு மட்டும்</string>
     <string name="sound_off">ஆஃப்</string>
     <string name="dlg_sound_title">%1$s நினைவூட்டல் ஒலி</string>
@@ -76,9 +76,17 @@
     <string name="test_reminder">நினைவூட்டல் சோதனை</string>
     <string name="sec_credits">நன்றி</string>
     <string name="credit_reminder">நினைவூட்டல் குரல்: Sheikh Hussain Manbai</string>
-    <string name="credit_adhan">பாங்கு: மிஷாரி ராஷித் அல்-அஃபாஸி · ஃபஜ்ர் பாங்கு: நாஸர் அல்-கதாமி</string>
+    <string name="credit_adhan">பாங்கு: மிஷாரி ராஷித் அல்-அஃபாஸி · நாஸர் அல்-கதாமி</string>
     <string name="created_by">உருவாக்கியவர்</string>
     <string name="in_hms">இன்னும் %1$s</string>
     <string name="battery_hint">நினைவூட்டல்கள் சரியான நேரத்தில் ஒலிக்க, இந்த ஆப் பின்னணியில் இயங்க அனுமதிக்கவும்.</string>
     <string name="fajr_note">ஃபஜ்ர் நேரத்தில் முழு பாங்கு என்பது ஃபஜ்ர் பாங்காக ஒலிக்கும்.</string>
+    <string name="adhan_voice">பாங்கு குரல்</string>
+    <string name="voice_mishary">மிஷாரி ராஷித் அல்-அஃபாஸி</string>
+    <string name="voice_nasser">நாஸர் அல்-கதாமி</string>
+    <string name="show_sheikh">Sheikh Hussain Manbai நினைவூட்டலைக் காட்டு</string>
+    <string name="show_sheikh_sub">ஒலிப் பட்டியலில் இருந்து நீக்க ஆஃப் செய்யவும்</string>
+    <string name="sound_for_all">எல்லா தொழுகைக்கும் ஒலி</string>
+    <string name="sunset">சூரிய அஸ்தமனம்</string>
+    <string name="nasser_fajr_note">நாஸர் அல்-கதாமியின் ஃபஜ்ர் பாங்கு இன்னும் இல்லை, அதனால் ஃபஜ்ரில் மிஷாரியின் ஃபஜ்ர் பாங்கு ஒலிக்கும்.</string>
 </resources>

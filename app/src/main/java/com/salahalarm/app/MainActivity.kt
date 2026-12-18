@@ -44,6 +44,7 @@ class MainActivity : Activity() {
     private lateinit var masterSwitch: Switch
     private lateinit var masterSub: TextView
     private lateinit var chips: LinearLayout
+    private lateinit var allSoundValue: TextView
     private lateinit var tabToday: TextView
     private lateinit var tabTomorrow: TextView
     private lateinit var list: LinearLayout
@@ -133,6 +134,20 @@ class MainActivity : Activity() {
         }
         row.addView(masterSwitch)
         status.addView(row)
+
+        // One sound for all prayers (like the reference app)
+        val allRow = LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(10), 0, 0)
+            setOnClickListener { chooseSoundForAll() }
+        }
+        allRow.addView(Ui.text(this, "🔊 " + getString(R.string.sound_for_all), 14f, Ui.TEXT),
+            LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        allSoundValue = Ui.text(this, "", 14f, Ui.GREEN, true)
+        allRow.addView(allSoundValue)
+        allRow.addView(Ui.text(this, "  ▾", 14f, Ui.GREEN))
+        status.addView(allRow)
+
         chips = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         status.addView(HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
@@ -208,6 +223,8 @@ class MainActivity : Activity() {
         // Status card
         masterSub.text = getString(if (prefs.enabled) R.string.reminders_on else R.string.reminders_all_off)
         if (masterSwitch.isChecked != prefs.enabled) masterSwitch.isChecked = prefs.enabled
+        val modesNow = (0..4).map { prefs.sound(it) }.distinct()
+        allSoundValue.text = if (modesNow.size == 1) getString(modesNow[0].shortRes) else "—"
         chips.removeAllViews()
         chips.addView(Ui.text(this, getString(R.string.permissions), 13f, Ui.MUTED))
         val gap = { LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(8) } }
@@ -226,7 +243,9 @@ class MainActivity : Activity() {
         list.removeAllViews()
         for (i in 0..4) {
             list.addView(prayerCard(i, fmt.format(times[i]), dayOffset == 0 && times[i].time == nextAt))
-            if (i == 0) list.addView(sunriseCard(fmt.format(sunrise)))
+            if (i == 0) list.addView(sunCard("☀ " + getString(R.string.sunrise), fmt.format(sunrise)))
+            if (i == 2) list.addView(sunCard("🌇 " + getString(R.string.sunset),
+                fmt.format(PrayerCalc.sunset(this, day))))
         }
 
         placeLine.text = "${placeLabel(this, prefs.place)}  ·  ${methodLabel(prefs.method)}"
@@ -278,15 +297,16 @@ class MainActivity : Activity() {
         return LinearLayout(this).apply { setPadding(0, dp(4), 0, dp(4)); addView(card, MATCH_PARENT, WRAP_CONTENT) }
     }
 
-    private fun sunriseCard(time: String): View {
+    private fun sunCard(title: String, time: String): View {
         val card = LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
             background = Ui.rounded(this@MainActivity, Color.parseColor("#FBF3E4"), 16)
             setPadding(dp(18), dp(10), dp(18), dp(10))
         }
         val left = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        left.addView(Ui.text(this, "☀ " + getString(R.string.sunrise), 15f, Color.parseColor("#8A5A00"), true))
-        left.addView(Ui.text(this, getString(R.string.sunrise_note), 12f, Ui.MUTED))
+        left.addView(Ui.text(this, title, 15f, Color.parseColor("#8A5A00"), true))
+        if (title.contains(getString(R.string.sunrise)))
+            left.addView(Ui.text(this, getString(R.string.sunrise_note), 12f, Ui.MUTED))
         card.addView(left, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         card.addView(Ui.text(this, time, 16f, Color.parseColor("#8A5A00"), true))
         return LinearLayout(this).apply { setPadding(0, dp(4), 0, dp(4)); addView(card, MATCH_PARENT, WRAP_CONTENT) }
@@ -333,7 +353,7 @@ class MainActivity : Activity() {
     // ---------------- Editing ----------------
 
     private fun editPrayer(i: Int) {
-        val modes = SoundMode.values()
+        val modes = prefs.availableModes()
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.dlg_sound_title, Prayers.name(this, i)))
             .setSingleChoiceItems(modes.map { getString(it.labelRes) }.toTypedArray(), modes.indexOf(prefs.sound(i))) { d, which ->
@@ -350,6 +370,20 @@ class MainActivity : Activity() {
                 refresh()
             }
             .show()
+    }
+
+    private fun chooseSoundForAll() {
+        val modes = prefs.availableModes().filter { it != SoundMode.OFF }
+        val now = (0..4).map { prefs.sound(it) }.distinct().singleOrNull()
+        AlertDialog.Builder(this)
+            .setTitle(R.string.sound_for_all)
+            .setSingleChoiceItems(modes.map { getString(it.labelRes) }.toTypedArray(), modes.indexOf(now)) { d, which ->
+                for (p in 0..4) prefs.setSound(p, modes[which])
+                d.dismiss()
+                if (modes[which] == SoundMode.CUSTOM && prefs.customUri == null)
+                    startActivity(Intent(this, SettingsActivity::class.java))
+                refresh()
+            }.show()
     }
 
     private fun editBefore(i: Int) {

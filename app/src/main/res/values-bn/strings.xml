@@ -16,8 +16,8 @@
     <string name="at_prayer_time">নামাজের সময়ে</string>
     <string name="min_before">%1$d মিনিট আগে</string>
     <string name="sound_soft">রিমাইন্ডার – Sheikh Hussain Manbai</string>
-    <string name="sound_custom">আমার শব্দ (আজান / আল্লাহু আকবার)</string>
-    <string name="sound_custom_short">আমার শব্দ</string>
+    <string name="sound_custom">আপনার রিংটোন সেট করুন</string>
+    <string name="sound_custom_short">আপনার রিংটোন</string>
     <string name="sound_silent">শুধু নোটিফিকেশন</string>
     <string name="sound_off">বন্ধ</string>
     <string name="dlg_sound_title">%1$s রিমাইন্ডারের শব্দ</string>
@@ -76,9 +76,17 @@
     <string name="test_reminder">রিমাইন্ডার পরীক্ষা</string>
     <string name="sec_credits">কৃতজ্ঞতা</string>
     <string name="credit_reminder">রিমাইন্ডারের কণ্ঠ: Sheikh Hussain Manbai</string>
-    <string name="credit_adhan">আজান: মিশারি রাশিদ আল-আফাসি · ফজরের আজান: নাসের আল-কাতামি</string>
+    <string name="credit_adhan">আজান: মিশারি রাশিদ আল-আফাসি · নাসের আল-কাতামি</string>
     <string name="created_by">তৈরি করেছেন</string>
     <string name="in_hms">%1$s পরে</string>
     <string name="battery_hint">রিমাইন্ডার ঠিক সময়ে বাজাতে অ্যাপটিকে ব্যাকগ্রাউন্ডে চলতে দিন।</string>
     <string name="fajr_note">ফজরে পূর্ণ আজান হিসেবে ফজরের আজান বাজবে।</string>
+    <string name="adhan_voice">আজানের কণ্ঠ</string>
+    <string name="voice_mishary">মিশারি রাশিদ আল-আফাসি</string>
+    <string name="voice_nasser">নাসের আল-কাতামি</string>
+    <string name="show_sheikh">Sheikh Hussain Manbai-এর রিমাইন্ডার দেখান</string>
+    <string name="show_sheikh_sub">শব্দের তালিকা থেকে সরাতে বন্ধ করুন</string>
+    <string name="sound_for_all">সব নামাজের শব্দ</string>
+    <string name="sunset">সূর্যাস্ত</string>
+    <string name="nasser_fajr_note">নাসের আল-কাতামির ফজরের আজান এখনো নেই, তাই ফজরে মিশারির ফজরের আজান বাজবে।</string>
 </resources>

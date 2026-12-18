@@ -16,8 +16,8 @@
     <string name="at_prayer_time">Pada waktu solat</string>
     <string name="min_before">%1$d minit sebelum</string>
     <string name="sound_soft">Peringatan – Sheikh Hussain Manbai</string>
-    <string name="sound_custom">Bunyi saya (Azan / Allahu Akbar)</string>
-    <string name="sound_custom_short">Bunyi saya</string>
+    <string name="sound_custom">Tetapkan nada dering anda</string>
+    <string name="sound_custom_short">Nada dering anda</string>
     <string name="sound_silent">Pemberitahuan sahaja</string>
     <string name="sound_off">Mati</string>
     <string name="dlg_sound_title">Bunyi peringatan %1$s</string>
@@ -76,9 +76,17 @@
     <string name="test_reminder">Uji peringatan</string>
     <string name="sec_credits">Penghargaan</string>
     <string name="credit_reminder">Suara peringatan: Sheikh Hussain Manbai</string>
-    <string name="credit_adhan">Azan: Mishary Rashid Alafasy · Azan Subuh: Nasser Al-Qatami</string>
+    <string name="credit_adhan">Azan: Mishary Rashid Alafasy · Nasser Al-Qatami</string>
     <string name="created_by">Dibuat oleh</string>
     <string name="in_hms">dalam %1$s</string>
     <string name="battery_hint">Benarkan aplikasi berjalan di latar belakang supaya peringatan berbunyi tepat pada masanya.</string>
     <string name="fajr_note">Ketika Subuh, azan penuh memainkan azan Subuh.</string>
+    <string name="adhan_voice">Suara azan</string>
+    <string name="voice_mishary">Mishary Rashid Alafasy</string>
+    <string name="voice_nasser">Nasser Al-Qatami</string>
+    <string name="show_sheikh">Tunjukkan peringatan Sheikh Hussain Manbai</string>
+    <string name="show_sheikh_sub">Matikan untuk membuangnya daripada senarai bunyi</string>
+    <string name="sound_for_all">Bunyi untuk semua solat</string>
+    <string name="sunset">Matahari terbenam</string>
+    <string name="nasser_fajr_note">Belum ada azan Subuh oleh Nasser Al-Qatami, jadi ketika Subuh azan Subuh Mishary Rashid Alafasy dimainkan.</string>
 </resources>

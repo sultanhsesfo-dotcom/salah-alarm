@@ -16,8 +16,8 @@
     <string name="at_prayer_time">À l’heure de la prière</string>
     <string name="min_before">%1$d min avant</string>
     <string name="sound_soft">Rappel – Sheikh Hussain Manbai</string>
-    <string name="sound_custom">Mon son (Adhan / Allahou Akbar)</string>
-    <string name="sound_custom_short">Mon son</string>
+    <string name="sound_custom">Choisir votre sonnerie</string>
+    <string name="sound_custom_short">Votre sonnerie</string>
     <string name="sound_silent">Notification seule</string>
     <string name="sound_off">Désactivé</string>
     <string name="dlg_sound_title">Son du rappel de %1$s</string>
@@ -76,9 +76,17 @@
     <string name="test_reminder">Tester le rappel</string>
     <string name="sec_credits">Remerciements</string>
     <string name="credit_reminder">Voix du rappel : Sheikh Hussain Manbai</string>
-    <string name="credit_adhan">Adhan : Mishary Rashid Alafasy · Adhan du Fajr : Nasser Al-Qatami</string>
+    <string name="credit_adhan">Adhan : Mishary Rashid Alafasy · Nasser Al-Qatami</string>
     <string name="created_by">Créé par</string>
     <string name="in_hms">dans %1$s</string>
     <string name="battery_hint">Autorisez l’appli à fonctionner en arrière-plan pour que les rappels sonnent à l’heure.</string>
     <string name="fajr_note">Au Fajr, l’adhan complet joue l’adhan du Fajr.</string>
+    <string name="adhan_voice">Voix de l’adhan</string>
+    <string name="voice_mishary">Mishary Rashid Alafasy</string>
+    <string name="voice_nasser">Nasser Al-Qatami</string>
+    <string name="show_sheikh">Afficher le rappel de Sheikh Hussain Manbai</string>
+    <string name="show_sheikh_sub">Désactivez pour le retirer de la liste des sons</string>
+    <string name="sound_for_all">Son pour toutes les prières</string>
+    <string name="sunset">Coucher du soleil</string>
+    <string name="nasser_fajr_note">Pas encore d’adhan du Fajr par Nasser Al-Qatami : au Fajr, l’adhan du Fajr de Mishary Rashid Alafasy est joué.</string>
 </resources>

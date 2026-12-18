@@ -16,8 +16,8 @@
     <string name="at_prayer_time">نماز کے وقت</string>
     <string name="min_before">%1$d منٹ پہلے</string>
     <string name="sound_soft">یاددہانی – Sheikh Hussain Manbai</string>
-    <string name="sound_custom">میری آواز (اذان / اللہ اکبر)</string>
-    <string name="sound_custom_short">میری آواز</string>
+    <string name="sound_custom">اپنی رنگ ٹون لگائیں</string>
+    <string name="sound_custom_short">آپ کی رنگ ٹون</string>
     <string name="sound_silent">صرف اطلاع</string>
     <string name="sound_off">بند</string>
     <string name="dlg_sound_title">%1$s یاددہانی کی آواز</string>
@@ -76,9 +76,17 @@
     <string name="test_reminder">یاددہانی آزمائیں</string>
     <string name="sec_credits">شکریہ</string>
     <string name="credit_reminder">یاددہانی کی آواز: Sheikh Hussain Manbai</string>
-    <string name="credit_adhan">اذان: مشاری راشد العفاسی · فجر کی اذان: ناصر القطامی</string>
+    <string name="credit_adhan">اذان: مشاری راشد العفاسی · ناصر القطامی</string>
     <string name="created_by">تیار کردہ</string>
     <string name="in_hms">%1$s میں</string>
     <string name="battery_hint">یاددہانی وقت پر بجنے کے لیے ایپ کو پس منظر میں چلنے دیں۔</string>
     <string name="fajr_note">فجر کے وقت مکمل اذان، فجر کی اذان ہوگی۔</string>
+    <string name="adhan_voice">اذان کی آواز</string>
+    <string name="voice_mishary">مشاری راشد العفاسی</string>
+    <string name="voice_nasser">ناصر القطامی</string>
+    <string name="show_sheikh">Sheikh Hussain Manbai کی یاددہانی دکھائیں</string>
+    <string name="show_sheikh_sub">آوازوں کی فہرست سے ہٹانے کے لیے بند کریں</string>
+    <string name="sound_for_all">تمام نمازوں کی آواز</string>
+    <string name="sunset">غروبِ آفتاب</string>
+    <string name="nasser_fajr_note">ناصر القطامی کی فجر کی اذان ابھی نہیں، اس لیے فجر میں مشاری کی فجر کی اذان بجے گی۔</string>
 </resources>

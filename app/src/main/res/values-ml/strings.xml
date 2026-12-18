@@ -16,8 +16,8 @@
     <string name="at_prayer_time">നമസ്കാര സമയത്ത്</string>
     <string name="min_before">%1$d മിനിറ്റ് മുമ്പ്</string>
     <string name="sound_soft">ഓർമ്മപ്പെടുത്തൽ – Sheikh Hussain Manbai</string>
-    <string name="sound_custom">എന്റെ ശബ്ദം (ബാങ്ക് / അല്ലാഹു അക്ബർ)</string>
-    <string name="sound_custom_short">എന്റെ ശബ്ദം</string>
+    <string name="sound_custom">നിങ്ങളുടെ റിംഗ്ടോൺ സജ്ജമാക്കുക</string>
+    <string name="sound_custom_short">നിങ്ങളുടെ റിംഗ്ടോൺ</string>
     <string name="sound_silent">അറിയിപ്പ് മാത്രം</string>
     <string name="sound_off">ഓഫ്</string>
     <string name="dlg_sound_title">%1$s ഓർമ്മപ്പെടുത്തൽ ശബ്ദം</string>
@@ -76,9 +76,17 @@
     <string name="test_reminder">ഓർമ്മപ്പെടുത്തൽ പരീക്ഷിക്കുക</string>
     <string name="sec_credits">നന്ദി</string>
     <string name="credit_reminder">ഓർമ്മപ്പെടുത്തൽ ശബ്ദം: Sheikh Hussain Manbai</string>
-    <string name="credit_adhan">ബാങ്ക്: മിശാരി റാശിദ് അൽ-അഫാസി · സുബ്ഹ് ബാങ്ക്: നാസർ അൽ-ഖതാമി</string>
+    <string name="credit_adhan">ബാങ്ക്: മിശാരി റാശിദ് അൽ-അഫാസി · നാസർ അൽ-ഖതാമി</string>
     <string name="created_by">തയ്യാറാക്കിയത്</string>
     <string name="in_hms">%1$s കഴിഞ്ഞ്</string>
     <string name="battery_hint">ഓർമ്മപ്പെടുത്തലുകൾ കൃത്യസമയത്ത് കേൾക്കാൻ ആപ്പിനെ പശ്ചാത്തലത്തിൽ പ്രവർത്തിക്കാൻ അനുവദിക്കുക.</string>
     <string name="fajr_note">സുബ്ഹിന് മുഴുവൻ ബാങ്ക് സുബ്ഹ് ബാങ്കായി കേൾക്കും.</string>
+    <string name="adhan_voice">ബാങ്ക് ശബ്ദം</string>
+    <string name="voice_mishary">മിശാരി റാശിദ് അൽ-അഫാസി</string>
+    <string name="voice_nasser">നാസർ അൽ-ഖതാമി</string>
+    <string name="show_sheikh">Sheikh Hussain Manbai ഓർമ്മപ്പെടുത്തൽ കാണിക്കുക</string>
+    <string name="show_sheikh_sub">ശബ്ദ പട്ടികയിൽ നിന്ന് നീക്കാൻ ഓഫ് ചെയ്യുക</string>
+    <string name="sound_for_all">എല്ലാ നമസ്കാരങ്ങൾക്കും ശബ്ദം</string>
+    <string name="sunset">സൂര്യാസ്തമയം</string>
+    <string name="nasser_fajr_note">നാസർ അൽ-ഖതാമിയുടെ സുബ്ഹ് ബാങ്ക് ഇനിയും ഇല്ല, അതിനാൽ സുബ്ഹിന് മിശാരിയുടെ സുബ്ഹ് ബാങ്ക് കേൾക്കും.</string>
 </resources>

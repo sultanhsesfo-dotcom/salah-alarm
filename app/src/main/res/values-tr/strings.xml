@@ -16,8 +16,8 @@
     <string name="at_prayer_time">Namaz vaktinde</string>
     <string name="min_before">%1$d dk önce</string>
     <string name="sound_soft">Hatırlatma – Sheikh Hussain Manbai</string>
-    <string name="sound_custom">Benim sesim (Ezan / Allahu Ekber)</string>
-    <string name="sound_custom_short">Benim sesim</string>
+    <string name="sound_custom">Zil sesinizi ayarlayın</string>
+    <string name="sound_custom_short">Zil sesiniz</string>
     <string name="sound_silent">Yalnızca bildirim</string>
     <string name="sound_off">Kapalı</string>
     <string name="dlg_sound_title">%1$s hatırlatma sesi</string>
@@ -76,9 +76,17 @@
     <string name="test_reminder">Hatırlatmayı dene</string>
     <string name="sec_credits">Teşekkürler</string>
     <string name="credit_reminder">Hatırlatma sesi: Sheikh Hussain Manbai</string>
-    <string name="credit_adhan">Ezan: Mishary Rashid Alafasy · Sabah ezanı: Nasser Al-Qatami</string>
+    <string name="credit_adhan">Ezan: Mishary Rashid Alafasy · Nasser Al-Qatami</string>
     <string name="created_by">Hazırlayan</string>
     <string name="in_hms">%1$s sonra</string>
     <string name="battery_hint">Hatırlatmaların zamanında çalması için uygulamanın arka planda çalışmasına izin verin.</string>
     <string name="fajr_note">Sabah vaktinde tam ezan, sabah ezanını çalar.</string>
+    <string name="adhan_voice">Ezan sesi</string>
+    <string name="voice_mishary">Mishary Rashid Alafasy</string>
+    <string name="voice_nasser">Nasser Al-Qatami</string>
+    <string name="show_sheikh">Sheikh Hussain Manbai hatırlatmasını göster</string>
+    <string name="show_sheikh_sub">Ses listesinden kaldırmak için kapatın</string>
+    <string name="sound_for_all">Tüm namazlar için ses</string>
+    <string name="sunset">Gün batımı</string>
+    <string name="nasser_fajr_note">Henüz Nasser Al-Qatami sabah ezanı yok, bu yüzden sabah vaktinde Mishary Rashid Alafasy sabah ezanı çalar.</string>
 </resources>

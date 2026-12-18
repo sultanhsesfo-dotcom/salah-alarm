@@ -17,8 +17,8 @@
     <string name="at_prayer_time">At prayer time</string>
     <string name="min_before">%1$d min before</string>
     <string name="sound_soft">Reminder – Sheikh Hussain Manbai</string>
-    <string name="sound_custom">My sound (Adhan / Allahu Akbar)</string>
-    <string name="sound_custom_short">My sound</string>
+    <string name="sound_custom">Set your ringtone</string>
+    <string name="sound_custom_short">Your ringtone</string>
     <string name="sound_silent">Notification only</string>
     <string name="sound_off">Off</string>
     <string name="dlg_sound_title">%1$s reminder sound</string>
@@ -77,9 +77,17 @@
     <string name="test_reminder">Test reminder</string>
     <string name="sec_credits">Credits</string>
     <string name="credit_reminder">Reminder voice: Sheikh Hussain Manbai</string>
-    <string name="credit_adhan">Adhan: Mishary Rashid Alafasy · Fajr Adhan: Nasser Al-Qatami</string>
+    <string name="credit_adhan">Adhan: Mishary Rashid Alafasy · Nasser Al-Qatami</string>
     <string name="created_by">Created by</string>
     <string name="in_hms">in %1$s</string>
     <string name="battery_hint">Allow Salah Alarm to run in the background so reminders ring on time.</string>
     <string name="fajr_note">At Fajr, Full Adhan plays the Fajr Adhan.</string>
+    <string name="adhan_voice">Adhan voice</string>
+    <string name="voice_mishary">Mishary Rashid Alafasy</string>
+    <string name="voice_nasser">Nasser Al-Qatami</string>
+    <string name="show_sheikh">Show Sheikh Hussain Manbai reminder</string>
+    <string name="show_sheikh_sub">Turn off to remove it from the sound list</string>
+    <string name="sound_for_all">Sound for all prayers</string>
+    <string name="sunset">Sunset</string>
+    <string name="nasser_fajr_note">No Fajr Adhan by Nasser Al-Qatami yet, so at Fajr Mishary Rashid Alafasy’s Fajr Adhan plays.</string>
 </resources>

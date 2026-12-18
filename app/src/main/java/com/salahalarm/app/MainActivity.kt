@@ -76,7 +76,7 @@ class MainActivity : Activity() {
     }
 
     override fun onResume() { super.onResume(); refresh(); handler.post(tick) }
-    override fun onPause() { super.onPause(); handler.removeCallbacks(tick) }
+    override fun onPause() { super.onPause(); handler.removeCallbacks(tick); Preview.stop() }
 
     private fun dp(v: Int) = Ui.dp(this, v)
     private fun lp(top: Int = 0) = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(top) }
@@ -284,10 +284,10 @@ class MainActivity : Activity() {
         val on = mode != SoundMode.OFF
         card.addView(TextView(this).apply {
             text = if (on) "🔔" else "🔕"
-            textSize = 22f
+            textSize = 14f
             alpha = if (on && prefs.enabled) 1f else 0.45f
             gravity = Gravity.CENTER
-            setPadding(dp(12), dp(4), dp(10), dp(4))
+            setPadding(dp(10), dp(8), dp(6), dp(8))
             setOnClickListener {
                 if (on) { prefs.setLastSound(i, mode); prefs.setSound(i, SoundMode.OFF) }
                 else prefs.setSound(i, prefs.lastSound(i))
@@ -354,36 +354,35 @@ class MainActivity : Activity() {
 
     private fun editPrayer(i: Int) {
         val modes = prefs.availableModes()
-        AlertDialog.Builder(this)
-            .setTitle(getString(R.string.dlg_sound_title, Prayers.name(this, i)))
-            .setSingleChoiceItems(modes.map { getString(it.labelRes) }.toTypedArray(), modes.indexOf(prefs.sound(i))) { d, which ->
-                prefs.setSound(i, modes[which])
-                d.dismiss()
-                if (modes[which] == SoundMode.CUSTOM && prefs.customUri == null) {
-                    AlertDialog.Builder(this)
-                        .setMessage(R.string.choose_file_first_msg)
-                        .setPositiveButton(R.string.open_settings) { _, _ ->
-                            startActivity(Intent(this, SettingsActivity::class.java))
-                        }
-                        .setNegativeButton(R.string.later, null).show()
-                } else if (modes[which] != SoundMode.OFF) editBefore(i)
-                refresh()
-            }
-            .show()
+        Preview.choose(this, getString(R.string.dlg_sound_title, Prayers.name(this, i)),
+            modes.map { getString(it.labelRes) }, modes.indexOf(prefs.sound(i)),
+            preview = { PlayerService.soundUri(this, modes[it], i) }
+        ) { which ->
+            prefs.setSound(i, modes[which])
+            if (modes[which] == SoundMode.CUSTOM && prefs.customUri == null) {
+                AlertDialog.Builder(this)
+                    .setMessage(R.string.choose_file_first_msg)
+                    .setPositiveButton(R.string.open_settings) { _, _ ->
+                        startActivity(Intent(this, SettingsActivity::class.java))
+                    }
+                    .setNegativeButton(R.string.later, null).show()
+            } else if (modes[which] != SoundMode.OFF) editBefore(i)
+            refresh()
+        }
     }
 
     private fun chooseSoundForAll() {
         val modes = prefs.availableModes().filter { it != SoundMode.OFF }
         val now = (0..4).map { prefs.sound(it) }.distinct().singleOrNull()
-        AlertDialog.Builder(this)
-            .setTitle(R.string.sound_for_all)
-            .setSingleChoiceItems(modes.map { getString(it.labelRes) }.toTypedArray(), modes.indexOf(now)) { d, which ->
-                for (p in 0..4) prefs.setSound(p, modes[which])
-                d.dismiss()
-                if (modes[which] == SoundMode.CUSTOM && prefs.customUri == null)
-                    startActivity(Intent(this, SettingsActivity::class.java))
-                refresh()
-            }.show()
+        Preview.choose(this, getString(R.string.sound_for_all),
+            modes.map { getString(it.labelRes) }, modes.indexOf(now),
+            preview = { PlayerService.soundUri(this, modes[it], 1) }
+        ) { which ->
+            for (p in 0..4) prefs.setSound(p, modes[which])
+            if (modes[which] == SoundMode.CUSTOM && prefs.customUri == null)
+                startActivity(Intent(this, SettingsActivity::class.java))
+            refresh()
+        }
     }
 
     private fun editBefore(i: Int) {

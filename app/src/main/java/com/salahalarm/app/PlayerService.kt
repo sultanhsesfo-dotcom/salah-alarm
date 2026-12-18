@@ -51,17 +51,7 @@ class PlayerService : Service() {
             notifyOnly(this, prayer, prayerTime)
             return START_NOT_STICKY
         }
-        val uri = when {
-            mode == SoundMode.CUSTOM && prefs.customUri != null -> Uri.parse(prefs.customUri)
-            mode == SoundMode.ADHAN -> rawUri(this, when {
-                prayer == 0 -> R.raw.mishary_fajr  // only Fajr Adhan we have (Mishary)
-                prefs.voice == "NASSER" -> R.raw.nasser_adhan
-                else -> R.raw.mishary_adhan
-            })
-            mode == SoundMode.TAKBIR -> rawUri(this,
-                if (prefs.voice == "NASSER") R.raw.takbir_nasser else R.raw.takbir_mishary)
-            else -> softUri(this)
-        }
+        val uri = soundUri(this, mode, prayer) ?: softUri(this)
 
         if (!play(uri) && uri != softUri(this)) {
             play(softUri(this)) // fall back to built-in tone if the file is missing
@@ -104,6 +94,22 @@ class PlayerService : Service() {
     companion object {
         const val ACTION_STOP = "com.salahalarm.app.STOP"
         const val EXTRA_TEST_MODE = "testMode"
+
+        /** The file a sound choice plays for a prayer (0 = Fajr). Null for no sound. */
+        fun soundUri(c: Context, mode: SoundMode, prayer: Int, voice: String = Prefs(c).voice): Uri? {
+            val prefs = Prefs(c)
+            return when (mode) {
+                SoundMode.CUSTOM -> prefs.customUri?.let { Uri.parse(it) }
+                SoundMode.ADHAN -> rawUri(c, when {
+                    prayer == 0 -> R.raw.mishary_fajr  // only Fajr Adhan we have (Mishary)
+                    voice == "NASSER" -> R.raw.nasser_adhan
+                    else -> R.raw.mishary_adhan
+                })
+                SoundMode.TAKBIR -> rawUri(c, if (voice == "NASSER") R.raw.takbir_nasser else R.raw.takbir_mishary)
+                SoundMode.SOFT -> softUri(c)
+                SoundMode.SILENT, SoundMode.OFF -> null
+            }
+        }
 
         fun rawUri(c: Context, res: Int): Uri = Uri.parse("android.resource://${c.packageName}/$res")
         private const val CHANNEL = "salah_alarm"

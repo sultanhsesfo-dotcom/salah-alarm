@@ -125,19 +125,7 @@ class SettingsActivity : Activity() {
         col.addView(Ui.text(this, getString(R.string.my_sound_hint),
             12f, Ui.MUTED).apply { setPadding(dp(4), dp(4), 0, dp(8)) })
 
-        fun pair(a: Pair<Int, SoundMode>, b: Pair<Int, SoundMode>) = LinearLayout(this).apply {
-            addView(button(getString(a.first), true) { test(a.second) },
-                LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginEnd = dp(6) })
-            addView(button(getString(b.first), true) { test(b.second) },
-                LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginStart = dp(6) })
-        }
-        col.addView(pair(R.string.test_adhan to SoundMode.ADHAN, R.string.test_takbir to SoundMode.TAKBIR))
-        col.addView(pair(R.string.test_reminder to SoundMode.SOFT, R.string.test_mine to SoundMode.CUSTOM),
-            LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(10) })
         col.addView(Ui.text(this, getString(R.string.fajr_note), 12f, Ui.MUTED).apply { setPadding(dp(4), dp(6), 0, 0) })
-        col.addView(button(getString(R.string.stop_sound), false) {
-            startService(Intent(this, PlayerService::class.java).setAction(PlayerService.ACTION_STOP))
-        }, LinearLayout.LayoutParams(MATCH_PARENT, dp(48)).apply { topMargin = dp(10) })
 
         col.addView(section(getString(R.string.sec_good_to_know)))
         col.addView(Ui.text(this, getString(R.string.tips), 13f, Ui.TEXT).apply { setPadding(dp(4), 0, dp(4), 0); setLineSpacing(dp(3).toFloat(), 1f) })
@@ -179,13 +167,14 @@ class SettingsActivity : Activity() {
 
     private fun chooseVoice() {
         val ids = listOf("MISHARY", "NASSER")
-        AlertDialog.Builder(this)
-            .setTitle(R.string.adhan_voice)
-            .setSingleChoiceItems(arrayOf(getString(R.string.voice_mishary), getString(R.string.voice_nasser)),
-                ids.indexOf(prefs.voice).coerceAtLeast(0)) { d, which ->
-                prefs.voice = ids[which]; d.dismiss(); refresh()
-            }.show()
+        Preview.choose(this, getString(R.string.adhan_voice),
+            listOf(getString(R.string.voice_mishary), getString(R.string.voice_nasser)),
+            ids.indexOf(prefs.voice).coerceAtLeast(0),
+            preview = { PlayerService.soundUri(this, SoundMode.TAKBIR, 1, ids[it]) }
+        ) { which -> prefs.voice = ids[which]; refresh() }
     }
+
+    override fun onPause() { super.onPause(); Preview.stop() }
 
     private fun chooseLanguage() {
         val names = Lang.NATIVE.toMutableList().also { it[0] = getString(R.string.system_default) }
@@ -267,6 +256,7 @@ class SettingsActivity : Activity() {
         prefs.customUri = uri.toString()
         prefs.customName = name
         refresh()
+        Preview.play(this, uri)
     }
 
     private fun askLocation() {

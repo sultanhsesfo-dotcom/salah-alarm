@@ -3,6 +3,7 @@ package com.salahalarm.app
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -39,6 +40,8 @@ class MainActivity : Activity() {
         override fun run() { refresh(); handler.postDelayed(this, 30_000L) }
     }
 
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Lang.wrap(newBase))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
@@ -70,7 +73,7 @@ class MainActivity : Activity() {
         bar.addView(ImageButton(this).apply {
             setImageResource(android.R.drawable.ic_menu_preferences)
             background = Ui.rounded(this@MainActivity, Ui.CARD, 24)
-            contentDescription = "Settings"
+            contentDescription = getString(R.string.settings)
             setOnClickListener { startActivity(Intent(this@MainActivity, SettingsActivity::class.java)) }
         }, LinearLayout.LayoutParams(dp(48), dp(48)))
         root.addView(bar)
@@ -84,7 +87,7 @@ class MainActivity : Activity() {
             background = Ui.gradient(this@MainActivity)
             setPadding(dp(22), dp(20), dp(22), dp(20))
         }
-        hero.addView(Ui.text(this, "NEXT PRAYER", 12f, Ui.GOLD, true))
+        hero.addView(Ui.text(this, getString(R.string.next_prayer), 12f, Ui.GOLD, true))
         nextName = Ui.text(this, "", 34f, android.graphics.Color.WHITE, true)
         hero.addView(nextName)
         nextTime = Ui.text(this, "", 20f, android.graphics.Color.WHITE)
@@ -95,7 +98,7 @@ class MainActivity : Activity() {
         hero.addView(alarmLine, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(4) })
         root.addView(hero, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(14) })
 
-        root.addView(Ui.text(this, "Today", 16f, Ui.TEXT, true),
+        root.addView(Ui.text(this, getString(R.string.today), 16f, Ui.TEXT, true),
             LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(18); bottomMargin = dp(6) })
 
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -103,7 +106,7 @@ class MainActivity : Activity() {
 
         placeLine = Ui.text(this, "", 12f, Ui.MUTED).apply { gravity = Gravity.CENTER }
         root.addView(placeLine, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(12) })
-        root.addView(Ui.text(this, "Tap a prayer to change its sound", 12f, Ui.MUTED).apply { gravity = Gravity.CENTER })
+        root.addView(Ui.text(this, getString(R.string.tap_prayer_hint), 12f, Ui.MUTED).apply { gravity = Gravity.CENTER })
 
         return ScrollView(this).apply {
             setBackgroundColor(Ui.BG)
@@ -118,7 +121,7 @@ class MainActivity : Activity() {
 
         val greg = DateFormat.getDateInstance(DateFormat.FULL).format(Date(now))
         val hijri = runCatching {
-            HijrahDate.now().format(DateTimeFormatter.ofPattern("d MMMM y", Locale.ENGLISH)) + " AH"
+            HijrahDate.now().format(DateTimeFormatter.ofPattern("d MMMM y G", resources.configuration.locales[0]))
         }.getOrDefault("")
         dateLine.text = if (hijri.isEmpty()) greg else "$greg  ·  $hijri"
 
@@ -130,20 +133,21 @@ class MainActivity : Activity() {
             val tomorrow = Date(now + 24 * 3600_000L)
             nextAt = PrayerCalc.times(this, tomorrow)[0].time
         } else nextAt = times[nextIdx].time
-        nextName.text = Prayers.NAMES[nextIdx]
+        nextName.text = Prayers.name(this, nextIdx)
         nextTime.text = fmt.format(Date(nextAt))
         val mins = ((nextAt - now) / 60_000L).toInt()
-        countdown.text = if (mins >= 60) "in ${mins / 60} h ${mins % 60} min" else "in $mins min"
+        countdown.text = if (mins >= 60) getString(R.string.in_h_min, mins / 60, mins % 60)
+            else getString(R.string.in_min, mins)
 
         val alarm = Scheduler.scheduleNext(this)
-        alarmLine.text = if (alarm == null) "No reminders on" else
-            "Reminder: ${Prayers.NAMES[alarm.prayer]} at ${fmt.format(Date(alarm.ringAt))}"
+        alarmLine.text = if (alarm == null) getString(R.string.no_reminders) else
+            getString(R.string.reminder_at, Prayers.name(this, alarm.prayer), fmt.format(Date(alarm.ringAt)))
 
         // Prayer cards
         list.removeAllViews()
         for (i in 0..4) list.addView(prayerCard(i, fmt.format(times[i]), i == nextIdx && nextAt == times[i].time))
 
-        placeLine.text = "${prefs.place}  ·  ${methodLabel(prefs.method)}"
+        placeLine.text = "${placeLabel(this, prefs.place)}  ·  ${methodLabel(prefs.method)}"
     }
 
     private fun prayerCard(i: Int, time: String, isNext: Boolean): View {
@@ -157,10 +161,10 @@ class MainActivity : Activity() {
             setOnClickListener { editPrayer(i) }
         }
         val left = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        left.addView(Ui.text(this, Prayers.NAMES[i], 18f, Ui.TEXT, true))
+        left.addView(Ui.text(this, Prayers.name(this, i), 18f, Ui.TEXT, true))
         val mode = prefs.sound(i)
-        val sub = if (mode == SoundMode.OFF) "Reminder off" else
-            "${shortLabel(mode)}  ·  ${beforeLabel(prefs.before(i))}"
+        val sub = if (mode == SoundMode.OFF) getString(R.string.reminder_off) else
+            "${getString(mode.shortRes)}  ·  ${beforeLabel(this, prefs.before(i))}"
         left.addView(Ui.text(this, sub, 13f, if (mode == SoundMode.OFF) Ui.MUTED else Ui.GREEN))
         card.addView(left, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         card.addView(Ui.text(this, time, 20f, if (isNext) Ui.GREEN_DARK else Ui.TEXT, true))
@@ -174,17 +178,17 @@ class MainActivity : Activity() {
     private fun editPrayer(i: Int) {
         val modes = SoundMode.values()
         AlertDialog.Builder(this)
-            .setTitle("${Prayers.NAMES[i]} reminder sound")
-            .setSingleChoiceItems(modes.map { it.label }.toTypedArray(), modes.indexOf(prefs.sound(i))) { d, which ->
+            .setTitle(getString(R.string.dlg_sound_title, Prayers.name(this, i)))
+            .setSingleChoiceItems(modes.map { getString(it.labelRes) }.toTypedArray(), modes.indexOf(prefs.sound(i))) { d, which ->
                 prefs.setSound(i, modes[which])
                 d.dismiss()
                 if (modes[which] == SoundMode.CUSTOM && prefs.customUri == null) {
                     AlertDialog.Builder(this)
-                        .setMessage("Choose your sound file in Settings first. Until then the soft tone plays.")
-                        .setPositiveButton("Open Settings") { _, _ ->
+                        .setMessage(R.string.choose_file_first_msg)
+                        .setPositiveButton(R.string.open_settings) { _, _ ->
                             startActivity(Intent(this, SettingsActivity::class.java))
                         }
-                        .setNegativeButton("Later", null).show()
+                        .setNegativeButton(R.string.later, null).show()
                 } else if (modes[which] != SoundMode.OFF) editBefore(i)
                 refresh()
             }
@@ -194,8 +198,8 @@ class MainActivity : Activity() {
     private fun editBefore(i: Int) {
         val opts = Prayers.BEFORE_OPTIONS
         AlertDialog.Builder(this)
-            .setTitle("When should ${Prayers.NAMES[i]} remind you?")
-            .setSingleChoiceItems(opts.map { beforeLabel(it) }.toTypedArray(),
+            .setTitle(getString(R.string.dlg_before_title, Prayers.name(this, i)))
+            .setSingleChoiceItems(opts.map { beforeLabel(this, it) }.toTypedArray(),
                 opts.indexOf(prefs.before(i)).coerceAtLeast(0)) { d, which ->
                 prefs.setBefore(i, opts[which]); d.dismiss(); refresh()
             }
@@ -203,13 +207,10 @@ class MainActivity : Activity() {
     }
 
     companion object {
-        fun beforeLabel(m: Int) = if (m == 0) "At prayer time" else "$m min before"
-        fun shortLabel(m: SoundMode) = when (m) {
-            SoundMode.SOFT -> "Soft tone"
-            SoundMode.CUSTOM -> "My sound"
-            SoundMode.SILENT -> "Notification only"
-            SoundMode.OFF -> "Off"
-        }
+        fun beforeLabel(c: Context, m: Int): String =
+            if (m == 0) c.getString(R.string.at_prayer_time) else c.getString(R.string.min_before, m)
+        fun placeLabel(c: Context, p: String): String =
+            if (p == "My location") c.getString(R.string.my_location) else c.getString(R.string.salalah_default)
         fun methodLabel(name: String) = name.replace('_', ' ').lowercase(Locale.ROOT)
             .replaceFirstChar { it.uppercase() }
     }

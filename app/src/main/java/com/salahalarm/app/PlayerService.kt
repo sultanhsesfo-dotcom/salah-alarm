@@ -23,6 +23,8 @@ class PlayerService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Lang.wrap(newBase))
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
             stopEverything(remove = true)
@@ -101,24 +103,26 @@ class PlayerService : Service() {
         private fun channel(c: Context) {
             val nm = c.getSystemService(NotificationManager::class.java)
             if (nm.getNotificationChannel(CHANNEL) == null) {
-                val ch = NotificationChannel(CHANNEL, "Prayer reminders", NotificationManager.IMPORTANCE_HIGH)
+                val ch = NotificationChannel(CHANNEL, c.getString(R.string.channel_name), NotificationManager.IMPORTANCE_HIGH)
                 ch.setSound(null, null) // the service plays the sound itself
                 nm.createNotificationChannel(ch)
             }
         }
 
-        fun text(prayer: Int, prayerTime: Long): Pair<String, String> {
-            if (prayer !in 0..4) return "Salah Alarm" to "Test sound"
-            val name = Prayers.NAMES[prayer]
+        fun text(c: Context, prayer: Int, prayerTime: Long): Pair<String, String> {
+            if (prayer !in 0..4) return c.getString(R.string.app_name) to c.getString(R.string.test_sound)
+            val name = Prayers.name(c, prayer)
             val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(prayerTime))
             val mins = ((prayerTime - System.currentTimeMillis()) / 60_000L).coerceAtLeast(0)
-            val body = if (mins <= 0) "It is time for $name ($time)" else "$name at $time, in $mins min"
-            return "Time to prepare for Salah" to body
+            val body = if (mins <= 0) c.getString(R.string.notif_now, name, time)
+                else c.getString(R.string.notif_soon, name, time, mins.toInt())
+            return c.getString(R.string.notif_title) to body
         }
 
-        fun buildNotification(c: Context, prayer: Int, prayerTime: Long, withStop: Boolean): Notification {
+        fun buildNotification(base: Context, prayer: Int, prayerTime: Long, withStop: Boolean): Notification {
+            val c = Lang.wrap(base)
             channel(c)
-            val (title, body) = text(prayer, prayerTime)
+            val (title, body) = text(c, prayer, prayerTime)
             val open = PendingIntent.getActivity(
                 c, 1, Intent(c, MainActivity::class.java),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -135,7 +139,7 @@ class PlayerService : Service() {
                     c, 2, Intent(c, PlayerService::class.java).setAction(ACTION_STOP),
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
-                b.addAction(Notification.Action.Builder(null as android.graphics.drawable.Icon?, "Stop", stop).build())
+                b.addAction(Notification.Action.Builder(null as android.graphics.drawable.Icon?, c.getString(R.string.stop), stop).build())
                 b.setDeleteIntent(stop)
             }
             return b.build()

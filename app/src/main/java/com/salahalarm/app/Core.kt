@@ -14,15 +14,16 @@ import java.util.Calendar
 import java.util.Date
 
 /** Sound choice for each prayer. */
-enum class SoundMode(val label: String) {
-    SOFT("Soft tone"),
-    CUSTOM("My sound (Adhan / Allahu Akbar)"),
-    SILENT("Notification only"),
-    OFF("Off")
+enum class SoundMode(val labelRes: Int, val shortRes: Int) {
+    SOFT(R.string.sound_soft, R.string.sound_soft),
+    CUSTOM(R.string.sound_custom, R.string.sound_custom_short),
+    SILENT(R.string.sound_silent, R.string.sound_silent),
+    OFF(R.string.sound_off, R.string.sound_off)
 }
 
 object Prayers {
-    val NAMES = listOf("Fajr", "Dhuhr", "Asr", "Maghrib", "Isha")
+    private val NAME_RES = listOf(R.string.fajr, R.string.dhuhr, R.string.asr, R.string.maghrib, R.string.isha)
+    fun name(c: Context, i: Int): String = c.getString(NAME_RES[i])
     val BEFORE_OPTIONS = listOf(0, 5, 10, 15, 20, 30)
 
     /** Methods offered. Default chosen to be checked against local masjid times. */

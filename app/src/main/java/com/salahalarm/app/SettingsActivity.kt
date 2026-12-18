@@ -3,6 +3,7 @@ package com.salahalarm.app
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.Location
@@ -31,6 +32,10 @@ class SettingsActivity : Activity() {
     private lateinit var methodValue: TextView
     private lateinit var asrValue: TextView
     private lateinit var soundValue: TextView
+
+    private lateinit var langValue: TextView
+
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Lang.wrap(newBase))
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -76,56 +81,72 @@ class SettingsActivity : Activity() {
             setPadding(dp(16), dp(16), dp(16), dp(32))
         }
         val bar = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        bar.addView(Ui.text(this, "‹", 30f, Ui.GREEN_DARK, true).apply {
+        bar.addView(Ui.text(this, if (resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL) "›" else "‹", 30f, Ui.GREEN_DARK, true).apply {
             setPadding(dp(4), 0, dp(16), dp(4)); setOnClickListener { finish() }
         })
-        bar.addView(Ui.text(this, "Settings", 22f, Ui.GREEN_DARK, true))
+        bar.addView(Ui.text(this, getString(R.string.settings), 22f, Ui.GREEN_DARK, true))
         col.addView(bar)
 
-        col.addView(section("Prayer times"))
-        row("Location") { chooseLocation() }.let { col.addView(it.first); locValue = it.second }
-        row("Calculation method") { chooseMethod() }.let { col.addView(it.first); methodValue = it.second }
-        row("Asr time") { chooseAsr() }.let { col.addView(it.first); asrValue = it.second }
-        col.addView(Ui.text(this, "Compare with your local masjid for a few days and pick the method that matches.",
+        col.addView(section(getString(R.string.sec_general)))
+        row(getString(R.string.language)) { chooseLanguage() }.let { col.addView(it.first); langValue = it.second }
+
+        col.addView(section(getString(R.string.sec_prayer_times)))
+        row(getString(R.string.location)) { chooseLocation() }.let { col.addView(it.first); locValue = it.second }
+        row(getString(R.string.calc_method)) { chooseMethod() }.let { col.addView(it.first); methodValue = it.second }
+        row(getString(R.string.asr_time)) { chooseAsr() }.let { col.addView(it.first); asrValue = it.second }
+        col.addView(Ui.text(this, getString(R.string.method_hint),
             12f, Ui.MUTED).apply { setPadding(dp(4), dp(4), 0, 0) })
 
-        col.addView(section("Sounds"))
-        row("My sound file") { pickSound() }.let { col.addView(it.first); soundValue = it.second }
-        col.addView(Ui.text(this, "Any Adhan or Allahu Akbar recording saved on your phone.",
+        col.addView(section(getString(R.string.sec_sounds)))
+        row(getString(R.string.my_sound_file)) { pickSound() }.let { col.addView(it.first); soundValue = it.second }
+        col.addView(Ui.text(this, getString(R.string.my_sound_hint),
             12f, Ui.MUTED).apply { setPadding(dp(4), dp(4), 0, dp(8)) })
 
         val tests = LinearLayout(this)
-        tests.addView(button("Test soft tone", true) { test(false) },
+        tests.addView(button(getString(R.string.test_soft), true) { test(false) },
             LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginEnd = dp(6) })
-        tests.addView(button("Test my sound", true) { test(true) },
+        tests.addView(button(getString(R.string.test_mine), true) { test(true) },
             LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginStart = dp(6) })
         col.addView(tests)
-        col.addView(button("Stop sound", false) {
+        col.addView(button(getString(R.string.stop_sound), false) {
             startService(Intent(this, PlayerService::class.java).setAction(PlayerService.ACTION_STOP))
         }, LinearLayout.LayoutParams(MATCH_PARENT, dp(48)).apply { topMargin = dp(10) })
 
-        col.addView(section("Good to know"))
-        col.addView(Ui.text(this,
-            "• Reminders use the alarm volume, so they ring even in silent mode.\n" +
-            "• Tap a prayer on the home screen to change its sound or timing.\n" +
-            "• If reminders don't ring, turn off battery saver for Salah Alarm in your phone settings.",
-            13f, Ui.TEXT).apply { setPadding(dp(4), 0, dp(4), 0); setLineSpacing(dp(3).toFloat(), 1f) })
+        col.addView(section(getString(R.string.sec_good_to_know)))
+        col.addView(Ui.text(this, getString(R.string.tips), 13f, Ui.TEXT).apply { setPadding(dp(4), 0, dp(4), 0); setLineSpacing(dp(3).toFloat(), 1f) })
 
         return ScrollView(this).apply { setBackgroundColor(Ui.BG); addView(col, MATCH_PARENT, WRAP_CONTENT) }
     }
 
     private fun refresh() {
-        locValue.text = "${prefs.place}  (%.3f, %.3f)".format(Locale.US, prefs.lat, prefs.lon)
+        val lang = Lang.current(this)
+        langValue.text = Lang.TAGS.indexOf(lang).let { if (it <= 0) getString(R.string.system_default) else Lang.NATIVE[it] }
+        locValue.text = "${MainActivity.placeLabel(this, prefs.place)}  (%.3f, %.3f)".format(Locale.US, prefs.lat, prefs.lon)
         methodValue.text = MainActivity.methodLabel(prefs.method)
-        asrValue.text = if (prefs.hanafi) "Hanafi" else "Standard (Shafi, Maliki, Hanbali)"
-        soundValue.text = prefs.customName ?: "No file chosen"
+        asrValue.text = getString(if (prefs.hanafi) R.string.asr_hanafi else R.string.asr_standard)
+        soundValue.text = prefs.customName ?: getString(R.string.no_file)
         Scheduler.scheduleNext(this)
+    }
+
+    private fun chooseLanguage() {
+        val names = Lang.NATIVE.toMutableList().also { it[0] = getString(R.string.system_default) }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.language)
+            .setSingleChoiceItems(names.toTypedArray(), Lang.TAGS.indexOf(Lang.current(this)).coerceAtLeast(0)) { d, which ->
+                d.dismiss()
+                Lang.set(this, Lang.TAGS[which])
+                // Restart screens so the new language shows everywhere
+                startActivity(Intent(this, MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK))
+                startActivity(Intent(this, SettingsActivity::class.java))
+                finish()
+            }.show()
     }
 
     private fun chooseLocation() {
         AlertDialog.Builder(this)
-            .setTitle("Location")
-            .setItems(arrayOf("Use my current location", "Salalah (default)")) { _, which ->
+            .setTitle(R.string.location)
+            .setItems(arrayOf(getString(R.string.use_my_location), getString(R.string.salalah_default))) { _, which ->
                 if (which == 0) askLocation() else {
                     prefs.lat = 17.0151; prefs.lon = 54.0924; prefs.place = "Salalah (default)"; refresh()
                 }
@@ -135,7 +156,7 @@ class SettingsActivity : Activity() {
     private fun chooseMethod() {
         val methods = Prayers.METHODS
         AlertDialog.Builder(this)
-            .setTitle("Calculation method")
+            .setTitle(R.string.calc_method)
             .setSingleChoiceItems(methods.map { MainActivity.methodLabel(it.name) }.toTypedArray(),
                 methods.indexOfFirst { it.name == prefs.method }.coerceAtLeast(0)) { d, which ->
                 prefs.method = methods[which].name; d.dismiss(); refresh()
@@ -144,8 +165,8 @@ class SettingsActivity : Activity() {
 
     private fun chooseAsr() {
         AlertDialog.Builder(this)
-            .setTitle("Asr time")
-            .setSingleChoiceItems(arrayOf("Standard (Shafi, Maliki, Hanbali)", "Hanafi"),
+            .setTitle(R.string.asr_time)
+            .setSingleChoiceItems(arrayOf(getString(R.string.asr_standard), getString(R.string.asr_hanafi)),
                 if (prefs.hanafi) 1 else 0) { d, which ->
                 prefs.hanafi = which == 1; d.dismiss(); refresh()
             }.show()
@@ -153,7 +174,7 @@ class SettingsActivity : Activity() {
 
     private fun test(custom: Boolean) {
         if (custom && prefs.customUri == null) {
-            Toast.makeText(this, "Choose a sound file first", Toast.LENGTH_SHORT).show(); return
+            Toast.makeText(this, R.string.choose_file_first, Toast.LENGTH_SHORT).show(); return
         }
         startForegroundService(Intent(this, PlayerService::class.java)
             .putExtra(Scheduler.EXTRA_PRAYER, -1)
@@ -176,7 +197,7 @@ class SettingsActivity : Activity() {
         try {
             contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
         } catch (_: Exception) { }
-        var name = "Chosen file"
+        var name = getString(R.string.chosen_file)
         contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
             if (it.moveToFirst()) name = it.getString(0) ?: name
         }
@@ -198,7 +219,7 @@ class SettingsActivity : Activity() {
         } catch (_: SecurityException) { null }
         if (last != null) { saveLocation(last); return }
 
-        Toast.makeText(this, "Finding location...", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, R.string.finding_location, Toast.LENGTH_SHORT).show()
         val provider = if (lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER))
             LocationManager.NETWORK_PROVIDER else LocationManager.GPS_PROVIDER
         try {
@@ -212,7 +233,7 @@ class SettingsActivity : Activity() {
                 override fun onProviderDisabled(p: String) {}
             }, Looper.getMainLooper())
         } catch (_: Exception) {
-            Toast.makeText(this, "Turn on location and try again", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.turn_on_location, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -220,7 +241,7 @@ class SettingsActivity : Activity() {
         prefs.lat = loc.latitude
         prefs.lon = loc.longitude
         prefs.place = "My location"
-        Toast.makeText(this, "Location saved", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, R.string.location_saved, Toast.LENGTH_SHORT).show()
         refresh()
     }
 

@@ -78,6 +78,7 @@ class MainActivity : Activity() {
         super.onResume()
         refresh()
         handler.post(tick)
+        places.refreshSilently()   // follow the phone's location (e.g. when travelling)
     }
 
     override fun onPause() { super.onPause(); handler.removeCallbacks(tick); Preview.stop() }
@@ -118,7 +119,7 @@ class MainActivity : Activity() {
             contentDescription = getString(R.string.qibla)
             setOnClickListener {
                 if (prefs.hasLocation) startActivity(Intent(this@MainActivity, QiblaActivity::class.java))
-                else places.show()
+                else places.useCurrent()
             }
         }, LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginEnd = dp(8) })
         bar.addView(ImageButton(this).apply {
@@ -263,9 +264,8 @@ class MainActivity : Activity() {
         list.removeAllViews()
         for (i in 0..4) {
             list.addView(prayerCard(i, fmt.format(times[i]), dayOffset == 0 && times[i].time == nextAt))
-            if (i == 0) list.addView(sunCard("☀ " + getString(R.string.sunrise), fmt.format(PrayerCalc.sunrise(this, day)),
-                getString(R.string.sunrise_note)))
-            if (i == 2) list.addView(sunCard("🌇 " + getString(R.string.sunset), fmt.format(PrayerCalc.sunset(this, day)), null))
+            if (i == 0) list.addView(sunCard(R.drawable.ic_sunrise, getString(R.string.sunrise), fmt.format(PrayerCalc.sunrise(this, day))))
+            if (i == 2) list.addView(sunCard(R.drawable.ic_sunset, getString(R.string.sunset), fmt.format(PrayerCalc.sunset(this, day))))
         }
     }
 
@@ -276,13 +276,11 @@ class MainActivity : Activity() {
                 gravity = Gravity.CENTER_VERTICAL
                 background = Ui.rounded(this@MainActivity, Ui.CARD, 14)
                 setPadding(dp(16), dp(10), dp(16), dp(10))
-                setOnClickListener { places.show() }
             }
             val t = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
             t.addView(Ui.text(this, "📍 " + prefs.place.ifEmpty { getString(R.string.my_location) }, 15f, Ui.TEXT, true))
             t.addView(Ui.text(this, methodLabel(prefs.method), 12f, Ui.MUTED))
             row.addView(t, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-            row.addView(Ui.text(this, getString(R.string.change), 14f, Ui.GREEN, true))
             locCard.addView(row)
         } else {
             val card = LinearLayout(this).apply {
@@ -294,8 +292,6 @@ class MainActivity : Activity() {
             card.addView(Ui.text(this, getString(R.string.set_location_body), 14f, Ui.MUTED).apply { setPadding(0, dp(6), 0, dp(14)) })
             card.addView(bigButton(getString(R.string.use_my_location), true) { places.useCurrent() },
                 LinearLayout.LayoutParams(MATCH_PARENT, dp(48)))
-            card.addView(bigButton(getString(R.string.search_city), false) { places.search() },
-                LinearLayout.LayoutParams(MATCH_PARENT, dp(48)).apply { topMargin = dp(10) })
             locCard.addView(card)
         }
     }
@@ -357,16 +353,17 @@ class MainActivity : Activity() {
         return LinearLayout(this).apply { setPadding(0, dp(4), 0, dp(4)); addView(card, MATCH_PARENT, WRAP_CONTENT) }
     }
 
-    private fun sunCard(title: String, time: String, note: String?): View {
+    private fun sunCard(icon: Int, title: String, time: String): View {
         val card = LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
             background = Ui.rounded(this@MainActivity, Color.parseColor("#FBF3E4"), 16)
             setPadding(dp(18), dp(10), dp(18), dp(10))
         }
-        val left = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        left.addView(Ui.text(this, title, 15f, Color.parseColor("#8A5A00"), true))
-        if (note != null) left.addView(Ui.text(this, note, 12f, Ui.MUTED))
-        card.addView(left, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        card.addView(Ui.text(this, title, 15f, Color.parseColor("#8A5A00"), true).apply {
+            setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0)
+            compoundDrawablePadding = dp(10)
+            gravity = Gravity.CENTER_VERTICAL
+        }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         card.addView(Ui.text(this, time, 16f, Color.parseColor("#8A5A00"), true))
         return LinearLayout(this).apply { setPadding(0, dp(4), 0, dp(4)); addView(card, MATCH_PARENT, WRAP_CONTENT) }
     }

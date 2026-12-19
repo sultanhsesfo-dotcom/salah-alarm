@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sunrise: half sun on the horizon, rays, arrow pointing up -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#F2B233" android:pathData="M6,17a6,6 0,0 1,12 0z"/>
+    <path android:strokeColor="#8A5A00" android:strokeWidth="1.8" android:strokeLineCap="round" android:pathData="M2,17h20M3.5,12.5l1.5,1M20.5,12.5l-1.5,1"/>
+    <path android:strokeColor="#8A5A00" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M12,6.2v-4.4M9.8,3.9l2.2,-2.2 2.2,2.2"/>
+    <path android:strokeColor="#8A5A00" android:strokeWidth="1.8" android:strokeLineCap="round" android:pathData="M7,21h10"/>
+</vector>

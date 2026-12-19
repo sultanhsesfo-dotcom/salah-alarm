@@ -24,7 +24,6 @@ import java.util.Locale
 class SettingsActivity : Activity() {
 
     private lateinit var prefs: Prefs
-    private lateinit var places: Places
     private lateinit var col: LinearLayout
 
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Lang.wrap(newBase))
@@ -32,7 +31,6 @@ class SettingsActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
-        places = Places(this) { render() }
         window.statusBarColor = Ui.GREEN_DARK
         col = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -108,8 +106,6 @@ class SettingsActivity : Activity() {
 
         // Prayer times
         col.addView(section(getString(R.string.sec_prayer_times)))
-        col.addView(row(getString(R.string.location),
-            if (prefs.hasLocation) prefs.place.ifEmpty { getString(R.string.my_location) } else getString(R.string.not_set)) { places.show() })
         col.addView(row(getString(R.string.calc_method), MainActivity.methodLabel(prefs.method)) { chooseMethod() })
         col.addView(row(getString(R.string.asr_time),
             getString(if (prefs.hanafi) R.string.asr_hanafi else R.string.asr_standard)) { chooseAsr() })
@@ -207,10 +203,5 @@ class SettingsActivity : Activity() {
 
     private fun openUrl(u: String) {
         runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u))) }
-    }
-
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        places.onPermission(requestCode, grantResults)
     }
 }

@@ -146,8 +146,6 @@ class SettingsActivity : Activity() {
         credits.addView(Ui.text(this, "sultan.elg@gmail.com", 14f, Ui.GREEN).apply {
             setOnClickListener { openUrl("mailto:sultan.elg@gmail.com") }
         })
-        val ver = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: ""
-        credits.addView(Ui.text(this, "${getString(R.string.app_name)} v$ver", 12f, Ui.MUTED).apply { setPadding(0, dp(10), 0, 0) })
         col.addView(wrap(credits))
     }
 

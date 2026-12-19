@@ -13,13 +13,17 @@ import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Build
 import android.os.IBinder
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import java.text.DateFormat
 import java.util.Date
 
-/** Plays the chosen sound on the alarm stream, with a Stop button. */
+/** Plays the chosen sound on the alarm stream, shows the full-screen Adhan screen, vibrates if wanted. */
 class PlayerService : Service() {
 
     private var player: MediaPlayer? = null
+    private var vibrator: Vibrator? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -32,9 +36,8 @@ class PlayerService : Service() {
         }
         val prayer = intent?.getIntExtra(Scheduler.EXTRA_PRAYER, -1) ?: -1
         val prayerTime = intent?.getLongExtra(Scheduler.EXTRA_PRAYER_TIME, 0L) ?: 0L
-        val test = prayer !in 0..4
 
-        val n = buildNotification(this, prayer, prayerTime, withStop = true)
+        val n = buildNotification(this, prayer, prayerTime, playing = true)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
         } else {
@@ -42,20 +45,15 @@ class PlayerService : Service() {
         }
 
         val prefs = Prefs(this)
-        val testMode = intent?.getStringExtra(EXTRA_TEST_MODE)
-            ?.let { runCatching { SoundMode.valueOf(it) }.getOrNull() } ?: SoundMode.SOFT
-        val mode = if (test) testMode else prefs.sound(prayer)
+        val mode = if (prayer in 0..4) prefs.sound(prayer) else SoundMode.TAKBIR
         if (mode == SoundMode.SILENT || mode == SoundMode.OFF) {
-            // Leave a normal notification and stop the service.
             stopEverything(remove = true)
             notifyOnly(this, prayer, prayerTime)
             return START_NOT_STICKY
         }
-        val uri = soundUri(this, mode, prayer) ?: softUri(this)
-
-        if (!play(uri) && uri != softUri(this)) {
-            play(softUri(this)) // fall back to built-in tone if the file is missing
-        }
+        val uri = Sounds.uri(this, mode, prayer) ?: Sounds.fallback(this)
+        if (!play(uri)) play(Sounds.fallback(this))
+        if (prefs.vibrate) startVibration()
         return START_NOT_STICKY
     }
 
@@ -78,51 +76,49 @@ class PlayerService : Service() {
         false
     }
 
+    private fun startVibration() {
+        vibrator = if (Build.VERSION.SDK_INT >= 31)
+            getSystemService(VibratorManager::class.java).defaultVibrator
+        else @Suppress("DEPRECATION") getSystemService(Vibrator::class.java)
+        runCatching {
+            vibrator?.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 600, 900), 1),
+                AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build())
+        }
+    }
+
     private fun stopEverything(remove: Boolean) {
         player?.release()
         player = null
-        stopForeground(if (remove) STOP_FOREGROUND_REMOVE else STOP_FOREGROUND_DETACH)
+        runCatching { vibrator?.cancel() }
+        vibrator = null
+        sendBroadcast(Intent(ACTION_FINISHED).setPackage(packageName))
+        if (remove) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+        } else {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+        }
         stopSelf()
     }
 
     override fun onDestroy() {
         player?.release()
         player = null
+        runCatching { vibrator?.cancel() }
         super.onDestroy()
     }
 
     companion object {
         const val ACTION_STOP = "com.salahalarm.app.STOP"
-        const val EXTRA_TEST_MODE = "testMode"
-
-        /** The file a sound choice plays for a prayer (0 = Fajr). Null for no sound. */
-        fun soundUri(c: Context, mode: SoundMode, prayer: Int, voice: String = Prefs(c).voice): Uri? {
-            val prefs = Prefs(c)
-            return when (mode) {
-                SoundMode.CUSTOM -> prefs.customUri?.let { Uri.parse(it) }
-                SoundMode.ADHAN -> rawUri(c, when {
-                    prayer == 0 -> R.raw.mishary_fajr  // only Fajr Adhan we have (Mishary)
-                    voice == "NASSER" -> R.raw.nasser_adhan
-                    else -> R.raw.mishary_adhan
-                })
-                SoundMode.TAKBIR -> rawUri(c, if (voice == "NASSER") R.raw.takbir_nasser else R.raw.takbir_mishary)
-                SoundMode.SOFT -> softUri(c)
-                SoundMode.SILENT, SoundMode.OFF -> null
-            }
-        }
-
-        fun rawUri(c: Context, res: Int): Uri = Uri.parse("android.resource://${c.packageName}/$res")
-        private const val CHANNEL = "salah_alarm"
+        const val ACTION_FINISHED = "com.salahalarm.app.FINISHED"
+        private const val CHANNEL = "salah_alarm_v2"
         private const val NOTIF_ID = 7
-
-        fun softUri(c: Context): Uri =
-            Uri.parse("android.resource://${c.packageName}/${R.raw.soft_tone}")
 
         private fun channel(c: Context) {
             val nm = c.getSystemService(NotificationManager::class.java)
             if (nm.getNotificationChannel(CHANNEL) == null) {
                 val ch = NotificationChannel(CHANNEL, c.getString(R.string.channel_name), NotificationManager.IMPORTANCE_HIGH)
                 ch.setSound(null, null) // the service plays the sound itself
+                ch.enableVibration(false) // and vibrates itself if wanted
                 nm.createNotificationChannel(ch)
             }
         }
@@ -137,35 +133,41 @@ class PlayerService : Service() {
             return c.getString(R.string.notif_title) to body
         }
 
-        fun buildNotification(base: Context, prayer: Int, prayerTime: Long, withStop: Boolean): Notification {
+        fun buildNotification(base: Context, prayer: Int, prayerTime: Long, playing: Boolean): Notification {
             val c = Lang.wrap(base)
             channel(c)
             val (title, body) = text(c, prayer, prayerTime)
-            val open = PendingIntent.getActivity(
-                c, 1, Intent(c, MainActivity::class.java),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
+            val screen = Intent(c, AlarmActivity::class.java)
+                .putExtra(Scheduler.EXTRA_PRAYER, prayer)
+                .putExtra(Scheduler.EXTRA_PRAYER_TIME, prayerTime)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION)
+            val screenPi = PendingIntent.getActivity(c, 3, screen,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             val b = Notification.Builder(c, CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
                 .setContentTitle(title)
                 .setContentText(body)
-                .setContentIntent(open)
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setAutoCancel(true)
-            if (withStop) {
+            if (playing) {
                 val stop = PendingIntent.getService(
                     c, 2, Intent(c, PlayerService::class.java).setAction(ACTION_STOP),
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
                 b.addAction(Notification.Action.Builder(null as android.graphics.drawable.Icon?, c.getString(R.string.stop), stop).build())
                 b.setDeleteIntent(stop)
+                b.setContentIntent(screenPi)
+                if (prayer in 0..4) b.setFullScreenIntent(screenPi, true)
+            } else {
+                b.setContentIntent(PendingIntent.getActivity(c, 1, Intent(c, MainActivity::class.java),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
             }
             return b.build()
         }
 
         fun notifyOnly(c: Context, prayer: Int, prayerTime: Long) {
             val nm = c.getSystemService(NotificationManager::class.java)
-            nm.notify(NOTIF_ID + 1, buildNotification(c, prayer, prayerTime, withStop = false))
+            nm.notify(NOTIF_ID + 1, buildNotification(c, prayer, prayerTime, playing = false))
         }
     }
 }

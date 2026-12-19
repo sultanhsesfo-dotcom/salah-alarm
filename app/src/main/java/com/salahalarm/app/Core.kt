@@ -28,7 +28,7 @@ object Prayers {
     fun name(c: Context, i: Int): String = c.getString(NAME_RES[i])
     val BEFORE_OPTIONS = listOf(0, 5, 10, 15, 20, 30)
 
-    /** Methods offered. Default chosen to be checked against local masjid times. */
+    /** Methods offered. Check against the local masjid. */
     val METHODS = listOf(
         CalculationMethod.MUSLIM_WORLD_LEAGUE,
         CalculationMethod.UMM_AL_QURA,
@@ -43,94 +43,102 @@ object Prayers {
     )
 }
 
-/** Simple settings store. */
-class Prefs(context: Context) {
+/** Settings store. */
+class Prefs(private val context: Context) {
     private val sp = context.getSharedPreferences("salah", Context.MODE_PRIVATE)
 
+    // ---- Location (no default: the person sets it) ----
+    val hasLocation: Boolean get() = sp.contains("lat") && sp.contains("lon")
     var lat: Double
-        get() = sp.getString("lat", "17.0151")!!.toDouble()   // Salalah default
+        get() = sp.getString("lat", "0")!!.toDouble()
         set(v) = sp.edit().putString("lat", v.toString()).apply()
     var lon: Double
-        get() = sp.getString("lon", "54.0924")!!.toDouble()
+        get() = sp.getString("lon", "0")!!.toDouble()
         set(v) = sp.edit().putString("lon", v.toString()).apply()
     var place: String
-        get() = sp.getString("place", "Salalah (default)")!!
+        get() = sp.getString("place", "")!!
         set(v) = sp.edit().putString("place", v).apply()
+
+    fun setLocation(lat: Double, lon: Double, name: String) {
+        sp.edit().putString("lat", lat.toString()).putString("lon", lon.toString())
+            .putString("place", name).apply()
+    }
+
+    // ---- Calculation ----
     var method: String
         get() = sp.getString("method", CalculationMethod.MUSLIM_WORLD_LEAGUE.name)!!
         set(v) = sp.edit().putString("method", v).apply()
     var hanafi: Boolean
         get() = sp.getBoolean("hanafi", false)
         set(v) = sp.edit().putBoolean("hanafi", v).apply()
-    var customUri: String?
-        get() = sp.getString("customUri", null)
-        set(v) = sp.edit().putString("customUri", v).apply()
-    var customName: String?
-        get() = sp.getString("customName", null)
-        set(v) = sp.edit().putString("customName", v).apply()
 
-    fun sound(i: Int): SoundMode {
-        val m = runCatching { SoundMode.valueOf(sp.getString("sound_$i", SoundMode.TAKBIR.name)!!) }
-            .getOrDefault(SoundMode.TAKBIR)
-        return if (m == SoundMode.SOFT && !showSheikh) SoundMode.TAKBIR else m
-    }
-
-    /** Adhan voice: "MISHARY" or "NASSER". */
+    // ---- Sounds ----
+    var enabled: Boolean
+        get() = sp.getBoolean("enabled", true)
+        set(v) = sp.edit().putBoolean("enabled", v).apply()
+    var vibrate: Boolean
+        get() = sp.getBoolean("vibrate", true)
+        set(v) = sp.edit().putBoolean("vibrate", v).apply()
     var voice: String
         get() = sp.getString("voice", "MISHARY")!!
         set(v) = sp.edit().putString("voice", v).apply()
 
-    /** Sheikh Hussain Manbai reminder can be removed from the list. */
-    var showSheikh: Boolean
-        get() = sp.getBoolean("showSheikh", true)
-        set(v) = sp.edit().putBoolean("showSheikh", v).apply()
+    /** True when the Sheikh Hussain Manbai reminder file is on the phone. */
+    val sheikhInstalled: Boolean get() = Sounds.sheikhFile(context).exists()
+
+    /** False after the person deleted the Sheikh reminder (so it is not downloaded again by itself). */
+    var sheikhWanted: Boolean
+        get() = sp.getBoolean("sheikhWanted", true)
+        set(v) = sp.edit().putBoolean("sheikhWanted", v).apply()
 
     fun availableModes(): List<SoundMode> =
-        SoundMode.values().filter { it != SoundMode.SOFT || showSheikh }
+        SoundMode.values().filter { it != SoundMode.SOFT || sheikhInstalled }
+
+    private fun fix(m: SoundMode) = if (m == SoundMode.SOFT && !sheikhInstalled) SoundMode.TAKBIR else m
+
+    fun sound(i: Int): SoundMode = fix(
+        runCatching { SoundMode.valueOf(sp.getString("sound_$i", SoundMode.TAKBIR.name)!!) }
+            .getOrDefault(SoundMode.TAKBIR))
     fun setSound(i: Int, m: SoundMode) = sp.edit().putString("sound_$i", m.name).apply()
 
-    fun before(i: Int): Int = sp.getInt("before_$i", 10)
-
-    /** Master switch for all reminders. */
-    var enabled: Boolean
-        get() = sp.getBoolean("enabled", true)
-        set(v) = sp.edit().putBoolean("enabled", v).apply()
-
-    /** Last sound used before a prayer was switched off with the bell. */
-    fun lastSound(i: Int): SoundMode =
-        runCatching { SoundMode.valueOf(sp.getString("last_$i", SoundMode.TAKBIR.name)!!) }.getOrDefault(SoundMode.TAKBIR)
-            .let { if (it == SoundMode.SOFT && !showSheikh) SoundMode.TAKBIR else it }
+    fun lastSound(i: Int): SoundMode = fix(
+        runCatching { SoundMode.valueOf(sp.getString("last_$i", SoundMode.TAKBIR.name)!!) }
+            .getOrDefault(SoundMode.TAKBIR))
     fun setLastSound(i: Int, m: SoundMode) = sp.edit().putString("last_$i", m.name).apply()
+
+    fun before(i: Int): Int = sp.getInt("before_$i", 10)
     fun setBefore(i: Int, min: Int) = sp.edit().putInt("before_$i", min).apply()
+
+    /** Name of the person's own sound file for a prayer (file itself is in app storage). */
+    fun customName(i: Int): String? = sp.getString("customName_$i", null)
+    fun setCustomName(i: Int, name: String?) = sp.edit().putString("customName_$i", name).apply()
+
+    // ---- First run ----
+    var languageChosen: Boolean
+        get() = sp.getBoolean("languageChosen", false)
+        set(v) = sp.edit().putBoolean("languageChosen", v).apply()
 }
 
 object PrayerCalc {
-    /** Returns Fajr, Dhuhr, Asr, Maghrib, Isha for the given day. */
-    fun times(context: Context, day: Date): List<Date> {
+    private fun params(p: Prefs) = runCatching { CalculationMethod.valueOf(p.method) }
+        .getOrDefault(CalculationMethod.MUSLIM_WORLD_LEAGUE).parameters
+        .also { it.madhab = if (p.hanafi) Madhab.HANAFI else Madhab.SHAFI }
+
+    private fun pt(context: Context, day: Date, adjust: Boolean = true): PrayerTimes {
         val p = Prefs(context)
-        val method = runCatching { CalculationMethod.valueOf(p.method) }
-            .getOrDefault(CalculationMethod.MUSLIM_WORLD_LEAGUE)
-        val params = method.parameters
-        params.madhab = if (p.hanafi) Madhab.HANAFI else Madhab.SHAFI
-        val pt = PrayerTimes(Coordinates(p.lat, p.lon), DateComponents.from(day), params)
-        return listOf(pt.fajr, pt.dhuhr, pt.asr, pt.maghrib, pt.isha)
+        val params = params(p)
+        if (!adjust) params.methodAdjustments = com.batoulapps.adhan.PrayerAdjustments()
+        return PrayerTimes(Coordinates(p.lat, p.lon), DateComponents.from(day), params)
     }
 
-    fun sunrise(context: Context, day: Date): Date {
-        val p = Prefs(context)
-        val method = runCatching { CalculationMethod.valueOf(p.method) }
-            .getOrDefault(CalculationMethod.MUSLIM_WORLD_LEAGUE)
-        return PrayerTimes(Coordinates(p.lat, p.lon), DateComponents.from(day), method.parameters).sunrise
-    }
+    /** Fajr, Dhuhr, Asr, Maghrib, Isha. Only call when a location is set. */
+    fun times(context: Context, day: Date): List<Date> =
+        pt(context, day).let { listOf(it.fajr, it.dhuhr, it.asr, it.maghrib, it.isha) }
+
+    fun sunrise(context: Context, day: Date): Date = pt(context, day).sunrise
 
     /** Sunset = Maghrib without any method adjustment. */
-    fun sunset(context: Context, day: Date): Date {
-        val p = Prefs(context)
-        val params = runCatching { CalculationMethod.valueOf(p.method) }
-            .getOrDefault(CalculationMethod.MUSLIM_WORLD_LEAGUE).parameters
-        params.methodAdjustments = com.batoulapps.adhan.PrayerAdjustments()
-        return PrayerTimes(Coordinates(p.lat, p.lon), DateComponents.from(day), params).maghrib
-    }
+    fun sunset(context: Context, day: Date): Date = pt(context, day, adjust = false).maghrib
 }
 
 data class NextAlarm(val prayer: Int, val prayerTime: Long, val ringAt: Long)
@@ -142,7 +150,7 @@ object Scheduler {
     /** Finds the next alarm across today and the next two days. */
     fun findNext(context: Context, now: Long = System.currentTimeMillis()): NextAlarm? {
         val p = Prefs(context)
-        if (!p.enabled) return null
+        if (!p.enabled || !p.hasLocation) return null
         var best: NextAlarm? = null
         for (offset in 0..2) {
             val cal = Calendar.getInstance()
@@ -169,8 +177,7 @@ object Scheduler {
             i.putExtra(EXTRA_PRAYER_TIME, next.prayerTime)
         }
         return PendingIntent.getBroadcast(
-            context, 100, i,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            context, 100, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
     }
 

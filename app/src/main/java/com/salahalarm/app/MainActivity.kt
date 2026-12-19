@@ -2,48 +2,46 @@ package com.salahalarm.app
 
 import android.Manifest
 import android.app.Activity
-import android.app.AlarmManager
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.os.PowerManager
-import android.provider.Settings
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-import android.widget.HorizontalScrollView
+import android.widget.Button
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Switch
 import android.widget.TextView
+import android.widget.Toast
 import java.text.DateFormat
 import java.time.chrono.HijrahDate
 import java.time.format.DateTimeFormatter
 import java.util.Date
 import java.util.Locale
 
-/** Home: next prayer with live countdown, reminder switch, permissions, Today/Tomorrow list. */
+/** Home: location, next prayer with live countdown, reminder switch, Today/Tomorrow list. */
 class MainActivity : Activity() {
 
     private lateinit var prefs: Prefs
+    private lateinit var places: Places
+    private lateinit var dateLine: TextView
+    private lateinit var locCard: LinearLayout
+    private lateinit var content: LinearLayout
     private lateinit var nextName: TextView
     private lateinit var nextTime: TextView
     private lateinit var countdown: TextView
     private lateinit var alarmLine: TextView
-    private lateinit var dateLine: TextView
-    private lateinit var placeLine: TextView
     private lateinit var masterSwitch: Switch
     private lateinit var masterSub: TextView
-    private lateinit var chips: LinearLayout
     private lateinit var allSoundValue: TextView
     private lateinit var tabToday: TextView
     private lateinit var tabTomorrow: TextView
@@ -51,12 +49,16 @@ class MainActivity : Activity() {
     private var dayOffset = 0
     private var nextAt = 0L
     private var lastFullRefresh = 0L
+    private var pendingCustom: List<Int> = emptyList()
+    private var sheikhTried = false
 
     private val handler = Handler(Looper.getMainLooper())
     private val tick = object : Runnable {
         override fun run() {
             val now = System.currentTimeMillis()
-            if (now >= nextAt || now - lastFullRefresh > 60_000L) refresh() else updateCountdown(now)
+            if (prefs.hasLocation) {
+                if (now >= nextAt || now - lastFullRefresh > 60_000L) refresh() else updateCountdown(now)
+            }
             handler.postDelayed(this, 1000L)
         }
     }
@@ -66,20 +68,41 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
+        places = Places(this) { onLocationSaved() }
         window.statusBarColor = Ui.GREEN_DARK
+        Lang.ensureSet(this)
         setContentView(buildUi())
-        if (Build.VERSION.SDK_INT >= 33 &&
-            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+        if (!prefs.languageChosen) askLanguage()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refresh()
+        handler.post(tick)
+        // Bring back the Sheikh reminder after an app update, unless the person deleted it
+        if (!sheikhTried && prefs.sheikhWanted && !prefs.sheikhInstalled) {
+            sheikhTried = true
+            Thread { if (Sounds.downloadSheikh(this)) runOnUiThread { refresh() } }.start()
         }
     }
 
-    override fun onResume() { super.onResume(); refresh(); handler.post(tick) }
     override fun onPause() { super.onPause(); handler.removeCallbacks(tick); Preview.stop() }
 
     private fun dp(v: Int) = Ui.dp(this, v)
     private fun lp(top: Int = 0) = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(top) }
+
+    // ---------------- First run ----------------
+
+    private fun askLanguage() {
+        AlertDialog.Builder(this)
+            .setTitle("Choose language / மொழியைத் தேர்வு செய்யவும்")
+            .setItems(Lang.NATIVE.toTypedArray()) { _, which ->
+                Lang.set(this, Lang.TAGS[which])
+                recreate()
+            }
+            .setCancelable(false)
+            .show()
+    }
 
     // ---------------- Layout ----------------
 
@@ -93,6 +116,17 @@ class MainActivity : Activity() {
         val bar = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         bar.addView(Ui.text(this, getString(R.string.app_name), 22f, Ui.GREEN_DARK, true),
             LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        bar.addView(TextView(this).apply {
+            text = "🧭"
+            textSize = 20f
+            gravity = Gravity.CENTER
+            background = Ui.rounded(this@MainActivity, Ui.CARD, 24)
+            contentDescription = getString(R.string.qibla)
+            setOnClickListener {
+                if (prefs.hasLocation) startActivity(Intent(this@MainActivity, QiblaActivity::class.java))
+                else places.show()
+            }
+        }, LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginEnd = dp(8) })
         bar.addView(ImageButton(this).apply {
             setImageResource(android.R.drawable.ic_menu_preferences)
             background = Ui.rounded(this@MainActivity, Ui.CARD, 24)
@@ -103,6 +137,12 @@ class MainActivity : Activity() {
 
         dateLine = Ui.text(this, "", 14f, Ui.MUTED)
         root.addView(dateLine, lp(2))
+
+        locCard = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        root.addView(locCard, lp(12))
+
+        content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        root.addView(content)
 
         // Hero: next prayer + live countdown
         val hero = LinearLayout(this).apply {
@@ -115,9 +155,9 @@ class MainActivity : Activity() {
         nextTime = Ui.text(this, "", 20f, Color.WHITE); hero.addView(nextTime)
         countdown = Ui.text(this, "", 22f, Ui.GOLD, true); hero.addView(countdown, lp(8))
         alarmLine = Ui.text(this, "", 13f, Color.parseColor("#CFE3DA")); hero.addView(alarmLine, lp(4))
-        root.addView(hero, lp(14))
+        content.addView(hero, lp(12))
 
-        // Status card: master switch + permissions
+        // Reminders card: master switch + one sound for all
         val status = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = Ui.rounded(this@MainActivity, Ui.CARD, 16)
@@ -130,32 +170,28 @@ class MainActivity : Activity() {
         row.addView(texts, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         masterSwitch = Switch(this).apply {
             isChecked = prefs.enabled
-            setOnCheckedChangeListener { _, on -> prefs.enabled = on; refresh() }
+            setOnCheckedChangeListener { _, on ->
+                prefs.enabled = on
+                if (on) askNotifications()
+                refresh()
+            }
         }
         row.addView(masterSwitch)
         status.addView(row)
-
-        // One sound for all prayers (like the reference app)
         val allRow = LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, dp(10), 0, 0)
             setOnClickListener { chooseSoundForAll() }
         }
-        allRow.addView(Ui.text(this, "🔊 " + getString(R.string.sound_for_all), 14f, Ui.TEXT),
+        allRow.addView(Ui.text(this, getString(R.string.sound_for_all), 14f, Ui.TEXT),
             LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         allSoundValue = Ui.text(this, "", 14f, Ui.GREEN, true)
         allRow.addView(allSoundValue)
         allRow.addView(Ui.text(this, "  ▾", 14f, Ui.GREEN))
         status.addView(allRow)
+        content.addView(status, lp(12))
 
-        chips = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        status.addView(HorizontalScrollView(this).apply {
-            isHorizontalScrollBarEnabled = false
-            addView(chips)
-        }, lp(10))
-        root.addView(status, lp(12))
-
-        // Today / Tomorrow tabs
+        // Today / Tomorrow
         val tabs = LinearLayout(this).apply {
             background = Ui.rounded(this@MainActivity, Ui.CARD, 14)
             setPadding(dp(4), dp(4), dp(4), dp(4))
@@ -164,14 +200,13 @@ class MainActivity : Activity() {
         tabTomorrow = tab(getString(R.string.tomorrow)) { dayOffset = 1; refresh() }
         tabs.addView(tabToday, LinearLayout.LayoutParams(0, dp(42), 1f))
         tabs.addView(tabTomorrow, LinearLayout.LayoutParams(0, dp(42), 1f))
-        root.addView(tabs, lp(14))
+        content.addView(tabs, lp(14))
 
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        root.addView(list, lp(6))
-
-        placeLine = Ui.text(this, "", 12f, Ui.MUTED).apply { gravity = Gravity.CENTER }
-        root.addView(placeLine, lp(12))
-        root.addView(Ui.text(this, getString(R.string.tap_prayer_hint), 12f, Ui.MUTED).apply { gravity = Gravity.CENTER })
+        content.addView(list, lp(6))
+        content.addView(Ui.text(this, getString(R.string.tap_prayer_hint), 12f, Ui.MUTED).apply {
+            gravity = Gravity.CENTER
+        }, lp(10))
 
         return ScrollView(this).apply { setBackgroundColor(Ui.BG); addView(root, MATCH_PARENT, WRAP_CONTENT) }
     }
@@ -183,12 +218,11 @@ class MainActivity : Activity() {
         setOnClickListener { onClick() }
     }
 
-    private fun chip(label: String, ok: Boolean, onClick: () -> Unit) = TextView(this).apply {
-        text = (if (ok) "✓ " else "! ") + label
-        textSize = 13f
-        setTextColor(if (ok) Ui.GREEN else Color.parseColor("#9A6200"))
-        background = Ui.rounded(this@MainActivity, if (ok) Ui.NEXT_BG else Color.parseColor("#FFF1D6"), 20)
-        setPadding(dp(12), dp(6), dp(12), dp(6))
+    private fun bigButton(label: String, primary: Boolean, onClick: () -> Unit) = Button(this).apply {
+        text = label
+        isAllCaps = false
+        setTextColor(if (primary) Color.WHITE else Ui.GREEN_DARK)
+        background = Ui.rounded(this@MainActivity, if (primary) Ui.GREEN else Ui.NEXT_BG, 24)
         setOnClickListener { onClick() }
     }
 
@@ -196,17 +230,19 @@ class MainActivity : Activity() {
 
     private fun refresh() {
         lastFullRefresh = System.currentTimeMillis()
-        val fmt = DateFormat.getTimeInstance(DateFormat.SHORT)
         val now = System.currentTimeMillis()
-        val today = PrayerCalc.times(this, Date(now))
-
         val greg = DateFormat.getDateInstance(DateFormat.FULL).format(Date(now))
         val hijri = runCatching {
             HijrahDate.now().format(DateTimeFormatter.ofPattern("d MMMM y G", resources.configuration.locales[0]))
         }.getOrDefault("")
         dateLine.text = if (hijri.isEmpty()) greg else "$greg  ·  $hijri"
 
-        // Next prayer (always shown, even if its reminder is off)
+        buildLocationCard()
+        if (!prefs.hasLocation) { content.visibility = View.GONE; return }
+        content.visibility = View.VISIBLE
+
+        val fmt = DateFormat.getTimeInstance(DateFormat.SHORT)
+        val today = PrayerCalc.times(this, Date(now))
         var nextIdx = today.indexOfFirst { it.time > now }
         if (nextIdx == -1) {
             nextIdx = 0
@@ -220,35 +256,59 @@ class MainActivity : Activity() {
         alarmLine.text = if (alarm == null) getString(R.string.no_reminders) else
             getString(R.string.reminder_at, Prayers.name(this, alarm.prayer), fmt.format(Date(alarm.ringAt)))
 
-        // Status card
         masterSub.text = getString(if (prefs.enabled) R.string.reminders_on else R.string.reminders_all_off)
         if (masterSwitch.isChecked != prefs.enabled) masterSwitch.isChecked = prefs.enabled
         val modesNow = (0..4).map { prefs.sound(it) }.distinct()
-        allSoundValue.text = if (modesNow.size == 1) getString(modesNow[0].shortRes) else "—"
-        chips.removeAllViews()
-        chips.addView(Ui.text(this, getString(R.string.permissions), 13f, Ui.MUTED))
-        val gap = { LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(8) } }
-        chips.addView(chip(getString(R.string.perm_battery), batteryOk()) { openBattery() }, gap())
-        chips.addView(chip(getString(R.string.perm_alarm), alarmOk()) { openAlarm() }, gap())
-        chips.addView(chip(getString(R.string.perm_notif), notifOk()) { openNotif() }, gap())
+        allSoundValue.text = if (modesNow.size == 1) getString(modesNow[0].shortRes) else getString(R.string.mixed)
 
-        // Tabs
         styleTab(tabToday, dayOffset == 0)
         styleTab(tabTomorrow, dayOffset == 1)
 
-        // Prayer list for the chosen day
         val day = Date(now + dayOffset * 24 * 3600_000L)
         val times = if (dayOffset == 0) today else PrayerCalc.times(this, day)
-        val sunrise = PrayerCalc.sunrise(this, day)
         list.removeAllViews()
         for (i in 0..4) {
             list.addView(prayerCard(i, fmt.format(times[i]), dayOffset == 0 && times[i].time == nextAt))
-            if (i == 0) list.addView(sunCard("☀ " + getString(R.string.sunrise), fmt.format(sunrise)))
-            if (i == 2) list.addView(sunCard("🌇 " + getString(R.string.sunset),
-                fmt.format(PrayerCalc.sunset(this, day))))
+            if (i == 0) list.addView(sunCard("☀ " + getString(R.string.sunrise), fmt.format(PrayerCalc.sunrise(this, day)),
+                getString(R.string.sunrise_note)))
+            if (i == 2) list.addView(sunCard("🌇 " + getString(R.string.sunset), fmt.format(PrayerCalc.sunset(this, day)), null))
         }
+    }
 
-        placeLine.text = "${placeLabel(this, prefs.place)}  ·  ${methodLabel(prefs.method)}"
+    private fun buildLocationCard() {
+        locCard.removeAllViews()
+        if (prefs.hasLocation) {
+            val row = LinearLayout(this).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                background = Ui.rounded(this@MainActivity, Ui.CARD, 14)
+                setPadding(dp(16), dp(10), dp(16), dp(10))
+                setOnClickListener { places.show() }
+            }
+            val t = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            t.addView(Ui.text(this, "📍 " + prefs.place.ifEmpty { getString(R.string.my_location) }, 15f, Ui.TEXT, true))
+            t.addView(Ui.text(this, methodLabel(prefs.method), 12f, Ui.MUTED))
+            row.addView(t, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+            row.addView(Ui.text(this, getString(R.string.change), 14f, Ui.GREEN, true))
+            locCard.addView(row)
+        } else {
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                background = Ui.rounded(this@MainActivity, Ui.CARD, 16)
+                setPadding(dp(20), dp(20), dp(20), dp(20))
+            }
+            card.addView(Ui.text(this, "📍 " + getString(R.string.set_location_title), 18f, Ui.TEXT, true))
+            card.addView(Ui.text(this, getString(R.string.set_location_body), 14f, Ui.MUTED).apply { setPadding(0, dp(6), 0, dp(14)) })
+            card.addView(bigButton(getString(R.string.use_my_location), true) { places.useCurrent() },
+                LinearLayout.LayoutParams(MATCH_PARENT, dp(48)))
+            card.addView(bigButton(getString(R.string.search_city), false) { places.search() },
+                LinearLayout.LayoutParams(MATCH_PARENT, dp(48)).apply { topMargin = dp(10) })
+            locCard.addView(card)
+        }
+    }
+
+    private fun onLocationSaved() {
+        refresh()
+        if (prefs.enabled) askNotifications()
     }
 
     private fun updateCountdown(now: Long) {
@@ -263,6 +323,13 @@ class MainActivity : Activity() {
         t.setTypeface(null, if (active) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
     }
 
+    private fun soundLine(i: Int): String {
+        val mode = prefs.sound(i)
+        if (mode == SoundMode.OFF) return getString(R.string.reminder_off)
+        val name = if (mode == SoundMode.CUSTOM) prefs.customName(i) ?: getString(mode.shortRes) else getString(mode.shortRes)
+        return "$name  ·  ${beforeLabel(this, prefs.before(i))}"
+    }
+
     private fun prayerCard(i: Int, time: String, isNext: Boolean): View {
         val card = LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
@@ -274,13 +341,12 @@ class MainActivity : Activity() {
         val left = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         left.addView(Ui.text(this, Prayers.name(this, i), 18f, Ui.TEXT, true))
         val mode = prefs.sound(i)
-        val sub = if (mode == SoundMode.OFF) getString(R.string.reminder_off) else
-            "${getString(mode.shortRes)}  ·  ${beforeLabel(this, prefs.before(i))}"
-        left.addView(Ui.text(this, sub, 13f, if (mode == SoundMode.OFF || !prefs.enabled) Ui.MUTED else Ui.GREEN))
+        left.addView(Ui.text(this, soundLine(i), 13f, if (mode == SoundMode.OFF || !prefs.enabled) Ui.MUTED else Ui.GREEN).apply {
+            maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
+        })
         card.addView(left, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         card.addView(Ui.text(this, time, 20f, if (isNext) Ui.GREEN_DARK else Ui.TEXT, true))
 
-        // Bell: quick on/off for this prayer
         val on = mode != SoundMode.OFF
         card.addView(TextView(this).apply {
             text = if (on) "🔔" else "🔕"
@@ -290,14 +356,14 @@ class MainActivity : Activity() {
             setPadding(dp(10), dp(8), dp(6), dp(8))
             setOnClickListener {
                 if (on) { prefs.setLastSound(i, mode); prefs.setSound(i, SoundMode.OFF) }
-                else prefs.setSound(i, prefs.lastSound(i))
+                else { prefs.setSound(i, prefs.lastSound(i)); askNotifications() }
                 refresh()
             }
         })
         return LinearLayout(this).apply { setPadding(0, dp(4), 0, dp(4)); addView(card, MATCH_PARENT, WRAP_CONTENT) }
     }
 
-    private fun sunCard(title: String, time: String): View {
+    private fun sunCard(title: String, time: String, note: String?): View {
         val card = LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
             background = Ui.rounded(this@MainActivity, Color.parseColor("#FBF3E4"), 16)
@@ -305,70 +371,94 @@ class MainActivity : Activity() {
         }
         val left = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         left.addView(Ui.text(this, title, 15f, Color.parseColor("#8A5A00"), true))
-        if (title.contains(getString(R.string.sunrise)))
-            left.addView(Ui.text(this, getString(R.string.sunrise_note), 12f, Ui.MUTED))
+        if (note != null) left.addView(Ui.text(this, note, 12f, Ui.MUTED))
         card.addView(left, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         card.addView(Ui.text(this, time, 16f, Color.parseColor("#8A5A00"), true))
         return LinearLayout(this).apply { setPadding(0, dp(4), 0, dp(4)); addView(card, MATCH_PARENT, WRAP_CONTENT) }
     }
 
-    // ---------------- Permissions ----------------
+    // ---------------- Permissions (only when needed) ----------------
 
-    private fun batteryOk() = (getSystemService(POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(packageName)
-    private fun alarmOk() = Build.VERSION.SDK_INT < 31 ||
-        (getSystemService(ALARM_SERVICE) as AlarmManager).canScheduleExactAlarms()
-    private fun notifOk() = Build.VERSION.SDK_INT < 33 ||
-        checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-
-    private fun openBattery() {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.perm_battery)
-            .setMessage(R.string.battery_hint)
-            .setPositiveButton(R.string.open_settings) { _, _ ->
-                runCatching { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
-                    .onFailure { openAppSettings() }
-            }
-            .setNegativeButton(R.string.later, null).show()
+    /** Notifications are needed only for reminders, so ask when the person turns one on. */
+    private fun askNotifications() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIF)
     }
 
-    private fun openAlarm() {
-        if (Build.VERSION.SDK_INT >= 31) runCatching {
-            startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName")))
-        }.onFailure { openAppSettings() }
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        places.onPermission(requestCode, grantResults)
     }
 
-    private fun openNotif() {
-        runCatching {
-            startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                .putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
-        }.onFailure { openAppSettings() }
-    }
-
-    private fun openAppSettings() {
-        runCatching {
-            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
-        }
-    }
-
-    // ---------------- Editing ----------------
+    // ---------------- Sounds ----------------
 
     private fun editPrayer(i: Int) {
         val modes = prefs.availableModes()
+        val labels = modes.map {
+            if (it == SoundMode.CUSTOM && prefs.customName(i) != null) "${getString(it.labelRes)} (${prefs.customName(i)})"
+            else getString(it.labelRes)
+        }
         Preview.choose(this, getString(R.string.dlg_sound_title, Prayers.name(this, i)),
-            modes.map { getString(it.labelRes) }, modes.indexOf(prefs.sound(i)),
-            preview = { PlayerService.soundUri(this, modes[it], i) }
+            labels, modes.indexOf(prefs.sound(i)),
+            preview = { Sounds.uri(this, modes[it], i) }
         ) { which ->
-            prefs.setSound(i, modes[which])
-            if (modes[which] == SoundMode.CUSTOM && prefs.customUri == null) {
-                AlertDialog.Builder(this)
-                    .setMessage(R.string.choose_file_first_msg)
-                    .setPositiveButton(R.string.open_settings) { _, _ ->
-                        startActivity(Intent(this, SettingsActivity::class.java))
-                    }
-                    .setNegativeButton(R.string.later, null).show()
-            } else if (modes[which] != SoundMode.OFF) editBefore(i)
+            val m = modes[which]
+            if (m == SoundMode.CUSTOM) { chooseOwnSound(i); return@choose }
+            prefs.setSound(i, m)
+            if (m != SoundMode.OFF) { askNotifications(); editBefore(i) }
             refresh()
         }
+    }
+
+    /** Own sound: keep the current file or pick a new one, for this prayer or all prayers. */
+    private fun chooseOwnSound(i: Int) {
+        val current = prefs.customName(i)
+        val options = mutableListOf<String>()
+        if (current != null) options.add(getString(R.string.keep_file, current))
+        options.add(getString(R.string.new_file_this, Prayers.name(this, i)))
+        options.add(getString(R.string.new_file_all))
+        AlertDialog.Builder(this)
+            .setTitle(R.string.sound_custom)
+            .setItems(options.toTypedArray()) { _, which ->
+                val idx = if (current == null) which + 1 else which
+                when (idx) {
+                    0 -> { prefs.setSound(i, SoundMode.CUSTOM); askNotifications(); refresh() }
+                    1 -> pickFile(listOf(i))
+                    else -> pickFile((0..4).toList())
+                }
+            }.show()
+    }
+
+    private fun pickFile(prayers: List<Int>) {
+        pendingCustom = prayers
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "audio/*"
+        }
+        runCatching { startActivityForResult(intent, REQ_FILE) }
+            .onFailure { Toast.makeText(this, R.string.no_file_app, Toast.LENGTH_LONG).show() }
+    }
+
+    @Deprecated("Simple API is fine here")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQ_FILE || resultCode != RESULT_OK || pendingCustom.isEmpty()) return
+        val uri = data?.data ?: return
+        val targets = pendingCustom
+        Thread {
+            val name = Sounds.saveCustom(this, uri, targets)
+            runOnUiThread {
+                if (name == null) {
+                    Toast.makeText(this, R.string.file_failed, Toast.LENGTH_LONG).show()
+                } else {
+                    Toast.makeText(this, getString(R.string.file_saved, name), Toast.LENGTH_SHORT).show()
+                    Preview.play(this, Sounds.uri(this, SoundMode.CUSTOM, targets.first()))
+                    askNotifications()
+                }
+                refresh()
+            }
+        }.start()
     }
 
     private fun chooseSoundForAll() {
@@ -376,11 +466,12 @@ class MainActivity : Activity() {
         val now = (0..4).map { prefs.sound(it) }.distinct().singleOrNull()
         Preview.choose(this, getString(R.string.sound_for_all),
             modes.map { getString(it.labelRes) }, modes.indexOf(now),
-            preview = { PlayerService.soundUri(this, modes[it], 1) }
+            preview = { Sounds.uri(this, modes[it], 1) }
         ) { which ->
-            for (p in 0..4) prefs.setSound(p, modes[which])
-            if (modes[which] == SoundMode.CUSTOM && prefs.customUri == null)
-                startActivity(Intent(this, SettingsActivity::class.java))
+            val m = modes[which]
+            if (m == SoundMode.CUSTOM) { pickFile((0..4).toList()); return@choose }
+            for (p in 0..4) prefs.setSound(p, m)
+            askNotifications()
             refresh()
         }
     }
@@ -397,10 +488,10 @@ class MainActivity : Activity() {
     }
 
     companion object {
+        private const val REQ_NOTIF = 1
+        private const val REQ_FILE = 5
         fun beforeLabel(c: Context, m: Int): String =
             if (m == 0) c.getString(R.string.at_prayer_time) else c.getString(R.string.min_before, m)
-        fun placeLabel(c: Context, p: String): String =
-            if (p == "My location") c.getString(R.string.my_location) else c.getString(R.string.salalah_default)
         fun methodLabel(name: String) = name.replace('_', ' ').lowercase(Locale.ROOT)
             .replaceFirstChar { it.uppercase() }
     }

@@ -18,6 +18,7 @@ enum class SoundMode(val labelRes: Int, val shortRes: Int) {
     TAKBIR(R.string.sound_takbir, R.string.sound_takbir),
     ADHAN(R.string.sound_adhan, R.string.sound_adhan),
     SOFT(R.string.sound_soft, R.string.sound_soft_short),
+    SON(R.string.sound_son, R.string.sound_son),
     CUSTOM(R.string.sound_custom, R.string.sound_custom_short),
     SILENT(R.string.sound_silent, R.string.sound_silent),
     OFF(R.string.sound_off, R.string.sound_off)
@@ -89,7 +90,7 @@ class Prefs(private val context: Context) {
         set(v) = sp.edit().putBoolean("showSheikh", v).apply()
 
     fun availableModes(): List<SoundMode> =
-        SoundMode.values().filter { it != SoundMode.SOFT || showSheikh }
+        SoundMode.values().filter { (it != SoundMode.SOFT || showSheikh) && (it != SoundMode.SON || Sounds.hasSon(context)) }
 
     private fun fix(m: SoundMode) = if (m == SoundMode.SOFT && !showSheikh) SoundMode.TAKBIR else m
 

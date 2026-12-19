@@ -11,8 +11,18 @@ android {
         applicationId = "com.salahalarm.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 11
-        versionName = "0.11"
+        versionCode = 12
+        versionName = "0.12"
+    }
+
+    flavorDimensions += "edition"
+    productFlavors {
+        create("play") { dimension = "edition" }
+        // Family version: same app plus the son's reminder voice, installs beside the Play version
+        create("family") {
+            dimension = "edition"
+            applicationIdSuffix = ".family"
+        }
     }
 
     buildTypes {

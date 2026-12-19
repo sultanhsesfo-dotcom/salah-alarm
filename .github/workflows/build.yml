@@ -23,7 +23,15 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Restore signing key from secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > app/salah.keystore; echo "Fixed key used"; else echo "No key secret: temporary key used"; fi
+
       - name: Build APKs (Play and Family versions)
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: gradle assemblePlayDebug assembleFamilyDebug --no-daemon
 
       - name: Rename APKs

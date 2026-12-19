@@ -50,7 +50,6 @@ class MainActivity : Activity() {
     private var nextAt = 0L
     private var lastFullRefresh = 0L
     private var pendingCustom: List<Int> = emptyList()
-    private var sheikhTried = false
 
     private val handler = Handler(Looper.getMainLooper())
     private val tick = object : Runnable {
@@ -79,11 +78,6 @@ class MainActivity : Activity() {
         super.onResume()
         refresh()
         handler.post(tick)
-        // Bring back the Sheikh reminder after an app update, unless the person deleted it
-        if (!sheikhTried && prefs.sheikhWanted && !prefs.sheikhInstalled) {
-            sheikhTried = true
-            Thread { if (Sounds.downloadSheikh(this)) runOnUiThread { refresh() } }.start()
-        }
     }
 
     override fun onPause() { super.onPause(); handler.removeCallbacks(tick); Preview.stop() }

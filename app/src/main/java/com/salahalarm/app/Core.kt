@@ -83,18 +83,15 @@ class Prefs(private val context: Context) {
         get() = sp.getString("voice", "MISHARY")!!
         set(v) = sp.edit().putString("voice", v).apply()
 
-    /** True when the Sheikh Hussain Manbai reminder file is on the phone. */
-    val sheikhInstalled: Boolean get() = Sounds.sheikhFile(context).exists()
-
-    /** False after the person deleted the Sheikh reminder (so it is not downloaded again by itself). */
-    var sheikhWanted: Boolean
-        get() = sp.getBoolean("sheikhWanted", true)
-        set(v) = sp.edit().putBoolean("sheikhWanted", v).apply()
+    /** Sheikh Hussain Manbai reminder: on = in the sound list with its credit; off = hidden everywhere. */
+    var showSheikh: Boolean
+        get() = sp.getBoolean("showSheikh", true)
+        set(v) = sp.edit().putBoolean("showSheikh", v).apply()
 
     fun availableModes(): List<SoundMode> =
-        SoundMode.values().filter { it != SoundMode.SOFT || sheikhInstalled }
+        SoundMode.values().filter { it != SoundMode.SOFT || showSheikh }
 
-    private fun fix(m: SoundMode) = if (m == SoundMode.SOFT && !sheikhInstalled) SoundMode.TAKBIR else m
+    private fun fix(m: SoundMode) = if (m == SoundMode.SOFT && !showSheikh) SoundMode.TAKBIR else m
 
     fun sound(i: Int): SoundMode = fix(
         runCatching { SoundMode.valueOf(sp.getString("sound_$i", SoundMode.TAKBIR.name)!!) }

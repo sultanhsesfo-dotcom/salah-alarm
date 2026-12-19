@@ -78,6 +78,16 @@ class AlarmActivity : Activity() {
         else @Suppress("UnspecifiedRegisterReceiverFlag") registerReceiver(finished, f)
     }
 
+    /** Volume buttons also stop the alarm. */
+    override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent?): Boolean {
+        if (keyCode == android.view.KeyEvent.KEYCODE_VOLUME_DOWN || keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP) {
+            startService(Intent(this, PlayerService::class.java).setAction(PlayerService.ACTION_STOP))
+            finish()
+            return true
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
     override fun onDestroy() {
         runCatching { unregisterReceiver(finished) }
         super.onDestroy()

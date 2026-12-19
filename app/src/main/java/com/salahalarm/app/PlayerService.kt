@@ -5,8 +5,12 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.os.Handler
+import android.os.Looper
 import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.MediaPlayer
@@ -24,6 +28,14 @@ class PlayerService : Service() {
 
     private var player: MediaPlayer? = null
     private var vibrator: Vibrator? = null
+    private val handler = Handler(Looper.getMainLooper())
+    private var screenReceiverOn = false
+
+    /** Power button (screen turns off) = stop completely. */
+    private val screenOff = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) { stopEverything(remove = true) }
+    }
+    private val safetyStop = Runnable { stopEverything(remove = true) }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -54,6 +66,20 @@ class PlayerService : Service() {
         val uri = Sounds.uri(this, mode, prayer) ?: Sounds.fallback(this)
         if (!play(uri)) play(Sounds.fallback(this))
         if (prefs.vibrate) startVibration()
+
+        // Listen for the power button a moment later (the screen may be turning on for the alarm first)
+        handler.postDelayed({
+            if (player != null && !screenReceiverOn) {
+                val f = IntentFilter(Intent.ACTION_SCREEN_OFF)
+                if (Build.VERSION.SDK_INT >= 33) registerReceiver(screenOff, f, RECEIVER_NOT_EXPORTED)
+                else @Suppress("UnspecifiedRegisterReceiverFlag") registerReceiver(screenOff, f)
+                screenReceiverOn = true
+            }
+        }, 2000L)
+        // Never play longer than the sound itself (+30 s), and never more than 6 minutes
+        val len = runCatching { player?.duration ?: 0 }.getOrDefault(0).toLong()
+        handler.removeCallbacks(safetyStop)
+        handler.postDelayed(safetyStop, if (len in 1..330_000) len + 30_000L else 360_000L)
         return START_NOT_STICKY
     }
 
@@ -87,6 +113,9 @@ class PlayerService : Service() {
     }
 
     private fun stopEverything(remove: Boolean) {
+        handler.removeCallbacksAndMessages(null)
+        if (screenReceiverOn) { runCatching { unregisterReceiver(screenOff) }; screenReceiverOn = false }
+        runCatching { player?.stop() }
         player?.release()
         player = null
         runCatching { vibrator?.cancel() }
@@ -101,6 +130,8 @@ class PlayerService : Service() {
     }
 
     override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
+        if (screenReceiverOn) { runCatching { unregisterReceiver(screenOff) }; screenReceiverOn = false }
         player?.release()
         player = null
         runCatching { vibrator?.cancel() }

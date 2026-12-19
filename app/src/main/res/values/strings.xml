@@ -93,15 +93,6 @@
     <string name="no_file_app">No app found to choose an audio file.</string>
     <string name="file_failed">This file could not be used. Please choose another audio file.</string>
     <string name="file_saved">Saved: %1$s</string>
-    <string name="sheikh_title">Sheikh Hussain Manbai reminder</string>
-    <string name="sheikh_installed">Available in the sound list.</string>
-    <string name="sheikh_removed">Deleted. Restore it here if you want it again.</string>
-    <string name="delete">Delete</string>
-    <string name="restore">Restore</string>
-    <string name="sheikh_delete_title">Delete the Sheikh Hussain Manbai reminder?</string>
-    <string name="sheikh_delete_warning">If you delete the Sheikh Hussain Manbai reminder, its audio, name and credit will be removed from the app. If you want it again later, you can restore it from Settings (internet needed).</string>
-    <string name="sheikh_deleted_done">Reminder deleted</string>
-    <string name="downloading">Downloading…</string>
-    <string name="restored">Reminder restored</string>
-    <string name="download_failed">Download failed. Check your internet connection and try again.</string>
+    <string name="show_sheikh">Sheikh Hussain Manbai reminder</string>
+    <string name="show_sheikh_sub">On: shown in the sound list and credits. Off: hidden everywhere.</string>
 </resources>

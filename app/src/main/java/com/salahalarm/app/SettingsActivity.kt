@@ -120,7 +120,11 @@ class SettingsActivity : Activity() {
         col.addView(row(getString(R.string.adhan_voice),
             getString(if (prefs.voice == "NASSER") R.string.voice_nasser else R.string.voice_mishary)) { chooseVoice() })
         if (prefs.voice == "NASSER") col.addView(hint(getString(R.string.nasser_fajr_note)))
-        col.addView(sheikhCard())
+        col.addView(switchRow(getString(R.string.show_sheikh), getString(R.string.show_sheikh_sub), prefs.showSheikh) {
+            prefs.showSheikh = it
+            Scheduler.scheduleNext(this)
+            render()
+        })
         col.addView(switchRow(getString(R.string.vibrate), getString(R.string.vibrate_sub), prefs.vibrate) { prefs.vibrate = it })
         col.addView(hint(getString(R.string.own_sound_hint)))
 
@@ -135,7 +139,7 @@ class SettingsActivity : Activity() {
         col.addView(section(getString(R.string.sec_credits)))
         val credits = card()
         credits.addView(Ui.text(this, getString(R.string.credit_adhan), 14f, Ui.TEXT).apply { setPadding(0, 0, 0, dp(10)) })
-        if (prefs.sheikhInstalled) {
+        if (prefs.showSheikh) {
             credits.addView(Ui.text(this, getString(R.string.credit_reminder), 14f, Ui.TEXT, true))
             credits.addView(Ui.text(this, "instagram.com/asaam.pro", 14f, Ui.GREEN).apply {
                 setPadding(0, dp(2), 0, dp(10))
@@ -149,47 +153,6 @@ class SettingsActivity : Activity() {
         val ver = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: ""
         credits.addView(Ui.text(this, "${getString(R.string.app_name)} v$ver", 12f, Ui.MUTED).apply { setPadding(0, dp(10), 0, 0) })
         col.addView(wrap(credits))
-    }
-
-    // ---------------- Sheikh Hussain Manbai reminder ----------------
-
-    private fun sheikhCard(): View {
-        val c = card()
-        c.addView(Ui.text(this, getString(R.string.sheikh_title), 16f, Ui.TEXT, true))
-        if (prefs.sheikhInstalled) {
-            c.addView(Ui.text(this, getString(R.string.sheikh_installed), 13f, Ui.MUTED).apply { setPadding(0, 0, 0, dp(10)) })
-            c.addView(smallButton(getString(R.string.delete), false) { confirmDelete() }, LinearLayout.LayoutParams(WRAP_CONTENT, dp(42)))
-        } else {
-            c.addView(Ui.text(this, getString(R.string.sheikh_removed), 13f, Ui.MUTED).apply { setPadding(0, 0, 0, dp(10)) })
-            c.addView(smallButton(getString(R.string.restore), true) { restore() }, LinearLayout.LayoutParams(WRAP_CONTENT, dp(42)))
-        }
-        return wrap(c)
-    }
-
-    private fun confirmDelete() {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.sheikh_delete_title)
-            .setMessage(R.string.sheikh_delete_warning)
-            .setPositiveButton(R.string.delete) { _, _ ->
-                Sounds.deleteSheikh(this)
-                Scheduler.scheduleNext(this)
-                Toast.makeText(this, R.string.sheikh_deleted_done, Toast.LENGTH_SHORT).show()
-                render()
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
-    }
-
-    private fun restore() {
-        Toast.makeText(this, R.string.downloading, Toast.LENGTH_SHORT).show()
-        Thread {
-            val ok = Sounds.downloadSheikh(this)
-            runOnUiThread {
-                if (ok) { prefs.sheikhWanted = true; Toast.makeText(this, R.string.restored, Toast.LENGTH_SHORT).show() }
-                else Toast.makeText(this, R.string.download_failed, Toast.LENGTH_LONG).show()
-                render()
-            }
-        }.start()
     }
 
     // ---------------- Pickers ----------------

@@ -92,15 +92,6 @@
     <string name="no_file_app">ஒலிக் கோப்பைத் தேர்வு செய்ய எந்த ஆப்பும் இல்லை.</string>
     <string name="file_failed">இந்தக் கோப்பைப் பயன்படுத்த முடியவில்லை. வேறு ஒலிக் கோப்பைத் தேர்வு செய்யவும்.</string>
     <string name="file_saved">சேமிக்கப்பட்டது: %1$s</string>
-    <string name="sheikh_title">ஷேக் ஹுசைன் மன்பயீ நினைவூட்டல்</string>
-    <string name="sheikh_installed">ஒலிப் பட்டியலில் உள்ளது.</string>
-    <string name="sheikh_removed">நீக்கப்பட்டது. மீண்டும் வேண்டுமெனில், இங்கே மீட்டெடுக்கலாம்.</string>
-    <string name="delete">நீக்கு</string>
-    <string name="restore">மீட்டெடு</string>
-    <string name="sheikh_delete_title">ஷேக் ஹுசைன் மன்பயீ நினைவூட்டலை நீக்கவா?</string>
-    <string name="sheikh_delete_warning">ஷேக் ஹுசைன் மன்பயீ நினைவூட்டலை நீக்கினால், அதன் ஒலி, பெயர் மற்றும் நன்றிக் குறிப்பு ஆப்பிலிருந்து நீக்கப்படும். பின்னர் மீண்டும் வேண்டுமெனில், அமைப்புகளில் இருந்து மீட்டெடுக்கலாம் (இணையம் தேவை).</string>
-    <string name="sheikh_deleted_done">நினைவூட்டல் நீக்கப்பட்டது</string>
-    <string name="downloading">பதிவிறக்குகிறது…</string>
-    <string name="restored">நினைவூட்டல் மீட்டெடுக்கப்பட்டது</string>
-    <string name="download_failed">பதிவிறக்கம் தோல்வியடைந்தது. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="show_sheikh">ஷேக் ஹுசைன் மன்பயீ நினைவூட்டல்</string>
+    <string name="show_sheikh_sub">இயக்கினால்: ஒலிப் பட்டியலிலும் நன்றிப் பகுதியிலும் காட்டப்படும். நிறுத்தினால்: எங்கும் காட்டப்படாது.</string>
 </resources>

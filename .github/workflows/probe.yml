@@ -1,0 +1,17 @@
+name: Find Quran audio links
+on:
+  workflow_dispatch: {}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: List recitation pages and download links
+        run: |
+          UA="Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124 Mobile Safari/537.36"
+          curl -sSL -A "$UA" -m 90 https://qurancomplex.gov.sa/en/category/moratal -o list.html || true
+          echo "size $(wc -c < list.html)"
+          grep -oE 'href="[^"]+"' list.html | sort -u | grep -iE '\?p=|\.zip|\.mp3|\.rar|download' | head -80
+          for u in $(grep -oE 'href="https://qurancomplex.gov.sa/en/\?p=[0-9]+"' list.html | cut -d'"' -f2 | sort -u); do
+            echo "=== $u"
+            curl -sSL -A "$UA" -m 90 "$u" | grep -oE '(href|src)="[^"]+"' | grep -iE '\.zip|\.mp3|\.rar|audio|download|/files/' | sort -u | head -40
+          done

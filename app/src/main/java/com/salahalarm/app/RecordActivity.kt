@@ -64,6 +64,10 @@ class RecordActivity : Activity() {
         summary.addView(Ui.text(this, getString(R.string.record_streak, Tracker.streak(this)), 15f, Ui.GOLD, true).apply {
             setPadding(0, dp(4), 0, 0)
         })
+        Tracker.mostMissed(this, shown.get(Calendar.YEAR), shown.get(Calendar.MONTH))?.let { (p, n) ->
+            summary.addView(Ui.text(this, getString(R.string.record_most_missed, Prayers.name(this, p), n), 13f,
+                Color.parseColor("#CFE3DA")).apply { setPadding(0, dp(4), 0, 0) })
+        }
         col.addView(summary, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(12) })
 
         // Month switcher
@@ -143,18 +147,35 @@ class RecordActivity : Activity() {
         col.addView(Ui.text(this, getString(R.string.record_hint), 12f, Ui.MUTED).apply {
             gravity = Gravity.CENTER; setPadding(0, dp(10), 0, 0)
         })
+
+        // Share the last 7 days (e.g. with family on WhatsApp)
+        col.addView(android.widget.Button(this).apply {
+            text = getString(R.string.share_week)
+            isAllCaps = false
+            setTextColor(Color.WHITE)
+            background = Ui.rounded(this@RecordActivity, Ui.GREEN, 24)
+            setOnClickListener {
+                val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(android.content.Intent.EXTRA_TEXT, Tracker.weekText(this@RecordActivity))
+                }
+                startActivity(android.content.Intent.createChooser(send, getString(R.string.share_week)))
+            }
+        }, LinearLayout.LayoutParams(MATCH_PARENT, dp(48)).apply { topMargin = dp(16) })
     }
 
     /** Tick or untick the five prayers of one day. */
     private fun editDay(day: Calendar) {
         val key = Tracker.key(day)
-        val names = (0..4).map { Prayers.name(this, it) }.toTypedArray()
-        val checked = BooleanArray(5) { Tracker.isDone(this, key, it) }
+        val ramadanDay = Hijri.isRamadan(this, day.timeInMillis)
+        val slots = if (ramadanDay) (0..4).toList() + Tracker.TARAWIH else (0..4).toList()
+        val names = slots.map { if (it == Tracker.TARAWIH) getString(R.string.tarawih) else Prayers.name(this, it) }.toTypedArray()
+        val checked = BooleanArray(slots.size) { Tracker.isDone(this, key, slots[it]) }
         AlertDialog.Builder(this)
             .setTitle(DateFormat.getDateInstance(DateFormat.FULL).format(day.time))
             .setMultiChoiceItems(names, checked) { _, which, isChecked -> checked[which] = isChecked }
             .setPositiveButton(android.R.string.ok) { _, _ ->
-                for (i in 0..4) Tracker.set(this, key, i, checked[i])
+                for (k in slots.indices) Tracker.set(this, key, slots[k], checked[k])
                 render()
             }
             .setNegativeButton(android.R.string.cancel, null)

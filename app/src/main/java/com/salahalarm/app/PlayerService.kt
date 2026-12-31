@@ -58,7 +58,8 @@ class PlayerService : Service() {
         val prayer = intent?.getIntExtra(Scheduler.EXTRA_PRAYER, -1) ?: -1
         val prayerTime = intent?.getLongExtra(Scheduler.EXTRA_PRAYER_TIME, 0L) ?: 0L
 
-        val n = buildNotification(this, prayer, prayerTime, playing = true)
+        val n = buildNotification(this, prayer, prayerTime, playing = true,
+            title = intent?.getStringExtra(EXTRA_TITLE), body = intent?.getStringExtra(EXTRA_BODY))
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
         } else {
@@ -150,6 +151,8 @@ class PlayerService : Service() {
     companion object {
         const val ACTION_STOP = "com.salahalarm.app.STOP"
         const val ACTION_DONE = "com.salahalarm.app.DONE"
+        const val EXTRA_TITLE = "title"
+        const val EXTRA_BODY = "body"
         const val ACTION_FINISHED = "com.salahalarm.app.FINISHED"
         private const val CHANNEL = "salah_alarm_v2"
         private const val NOTIF_ID = 7
@@ -174,10 +177,13 @@ class PlayerService : Service() {
             return c.getString(R.string.notif_title) to body
         }
 
-        fun buildNotification(base: Context, prayer: Int, prayerTime: Long, playing: Boolean): Notification {
+        fun buildNotification(base: Context, prayer: Int, prayerTime: Long, playing: Boolean,
+                              title: String? = null, body: String? = null): Notification {
             val c = Lang.wrap(base)
             channel(c)
-            val (title, body) = text(c, prayer, prayerTime)
+            val (t0, b0) = text(c, prayer, prayerTime)
+            val title = title ?: t0
+            val body = body ?: b0
             val screen = Intent(c, AlarmActivity::class.java)
                 .putExtra(Scheduler.EXTRA_PRAYER, prayer)
                 .putExtra(Scheduler.EXTRA_PRAYER_TIME, prayerTime)

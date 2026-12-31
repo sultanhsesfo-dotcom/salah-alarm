@@ -125,6 +125,40 @@ class SettingsActivity : Activity() {
         col.addView(hint(getString(R.string.own_sound_hint)))
 
         // Reliability (optional, asked only here)
+        // Phone at prayer time (device control)
+        val x = ExtraPrefs(this)
+        col.addView(section(getString(R.string.sec_phone)))
+        col.addView(row(getString(R.string.phone_mode), getString(when (x.phoneMode) {
+            "VIBRATE" -> R.string.phone_mode_vibrate; "DND" -> R.string.phone_mode_dnd; else -> R.string.phone_mode_off
+        })) { choosePhoneMode() })
+        if (x.phoneMode != "OFF") {
+            col.addView(row(getString(R.string.phone_duration), getString(R.string.minutes_n, x.phoneMinutes)) { choosePhoneMinutes() })
+            if (x.phoneMode == "DND" && !Extras.hasDndAccess(this)) col.addView(hint(getString(R.string.dnd_access_needed)))
+        }
+        col.addView(hint(getString(R.string.phone_hint)))
+
+        // Ramadan, Friday and reminders
+        col.addView(section(getString(R.string.sec_ramadan)))
+        col.addView(switchRow(getString(R.string.ramadan_mode), getString(R.string.ramadan_mode_sub), x.ramadanMode) {
+            x.ramadanMode = it; Scheduler.scheduleNext(this) })
+        col.addView(row(getString(R.string.suhoor_alarm),
+            if (x.suhoorBefore > 0) getString(R.string.min_before_fajr, x.suhoorBefore) else getString(R.string.sound_off)) {
+            chooseMinutes(getString(R.string.suhoor_alarm), listOf(0, 15, 30, 45, 60, 90), x.suhoorBefore) { x.suhoorBefore = it } })
+        col.addView(row(getString(R.string.jumuah_reminder),
+            if (x.jumuahBefore > 0) getString(R.string.min_before_jumuah, x.jumuahBefore) else getString(R.string.sound_off)) {
+            chooseMinutes(getString(R.string.jumuah_reminder), listOf(0, 30, 60, 90, 120), x.jumuahBefore) { x.jumuahBefore = it } })
+        col.addView(switchRow(getString(R.string.adhkar_reminder), getString(R.string.adhkar_reminder_sub), x.adhkar) {
+            x.adhkar = it; Scheduler.scheduleNext(this) })
+        col.addView(switchRow(getString(R.string.hijri_events), getString(R.string.hijri_events_sub), x.hijriEvents) {
+            x.hijriEvents = it; Scheduler.scheduleNext(this) })
+        val hijriToday = runCatching {
+            Hijri.date(this, java.time.LocalDate.now()).format(java.time.format.DateTimeFormatter.ofPattern("d MMMM y G",
+                resources.configuration.locales[0]))
+        }.getOrDefault("")
+        col.addView(row(getString(R.string.hijri_adjust), "$hijriToday  (${if (x.hijriAdjust > 0) "+" else ""}${x.hijriAdjust})") {
+            chooseHijriAdjust() })
+        col.addView(hint(getString(R.string.hijri_adjust_hint)))
+
         col.addView(section(getString(R.string.sec_reliability)))
         val pm = getSystemService(POWER_SERVICE) as PowerManager
         val batteryOk = pm.isIgnoringBatteryOptimizations(packageName)
@@ -180,6 +214,53 @@ class SettingsActivity : Activity() {
             .setSingleChoiceItems(arrayOf(getString(R.string.asr_standard), getString(R.string.asr_hanafi)),
                 if (prefs.hanafi) 1 else 0) { d, which ->
                 prefs.hanafi = which == 1; d.dismiss(); Scheduler.scheduleNext(this); render()
+            }.show()
+    }
+
+    private fun choosePhoneMode() {
+        val x = ExtraPrefs(this)
+        val ids = listOf("OFF", "VIBRATE", "DND")
+        val labels = listOf(getString(R.string.phone_mode_off), getString(R.string.phone_mode_vibrate), getString(R.string.phone_mode_dnd))
+        AlertDialog.Builder(this)
+            .setTitle(R.string.phone_mode)
+            .setSingleChoiceItems(labels.toTypedArray(), ids.indexOf(x.phoneMode).coerceAtLeast(0)) { d, which ->
+                d.dismiss()
+                x.phoneMode = ids[which]
+                if (ids[which] == "OFF") Extras.phoneOff(this)
+                if (ids[which] == "DND" && !Extras.hasDndAccess(this)) {
+                    // Device control: Android needs the person to allow Do Not Disturb access once
+                    AlertDialog.Builder(this)
+                        .setMessage(R.string.dnd_access_explain)
+                        .setPositiveButton(R.string.open_settings) { _, _ ->
+                            runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) }
+                        }
+                        .setNegativeButton(android.R.string.cancel, null).show()
+                }
+                Scheduler.scheduleNext(this); render()
+            }.show()
+    }
+
+    private fun choosePhoneMinutes() {
+        val x = ExtraPrefs(this)
+        chooseMinutes(getString(R.string.phone_duration), listOf(10, 15, 20, 30, 45, 60), x.phoneMinutes) { x.phoneMinutes = it }
+    }
+
+    private fun chooseMinutes(title: String, opts: List<Int>, current: Int, save: (Int) -> Unit) {
+        AlertDialog.Builder(this)
+            .setTitle(title)
+            .setSingleChoiceItems(opts.map { if (it == 0) getString(R.string.sound_off) else getString(R.string.minutes_n, it) }
+                .toTypedArray(), opts.indexOf(current).coerceAtLeast(0)) { d, which ->
+                save(opts[which]); d.dismiss(); Scheduler.scheduleNext(this); render()
+            }.show()
+    }
+
+    private fun chooseHijriAdjust() {
+        val x = ExtraPrefs(this)
+        val opts = listOf(-1, 0, 1)
+        AlertDialog.Builder(this)
+            .setTitle(R.string.hijri_adjust)
+            .setSingleChoiceItems(arrayOf("-1", "0", "+1"), opts.indexOf(x.hijriAdjust).coerceAtLeast(0)) { d, which ->
+                x.hijriAdjust = opts[which]; d.dismiss(); Scheduler.scheduleNext(this); render()
             }.show()
     }
 

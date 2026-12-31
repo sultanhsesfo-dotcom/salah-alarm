@@ -28,6 +28,58 @@ object Tracker {
 
     fun toggle(c: Context, day: String, prayer: Int) = set(c, day, prayer, !isDone(c, day, prayer))
 
+    // ---- Late (qada) marks: a ticked prayer can be marked as prayed late ----
+    fun isLate(c: Context, day: String, prayer: Int) = sp(c).getInt("L$day", 0) and (1 shl prayer) != 0
+    fun setLate(c: Context, day: String, prayer: Int, late: Boolean) {
+        val m = sp(c).getInt("L$day", 0)
+        sp(c).edit().putInt("L$day", if (late) m or (1 shl prayer) else m and (1 shl prayer).inv()).apply()
+    }
+
+    /** Tap cycle on the home screen: not prayed -> on time -> late -> not prayed. */
+    fun cycle(c: Context, day: String, prayer: Int) {
+        when {
+            !isDone(c, day, prayer) -> { set(c, day, prayer, true); setLate(c, day, prayer, false) }
+            !isLate(c, day, prayer) -> setLate(c, day, prayer, true)
+            else -> { set(c, day, prayer, false); setLate(c, day, prayer, false) }
+        }
+    }
+
+    /** Tarawih is kept as bit 5 (Ramadan only), outside the five-prayer count. */
+    const val TARAWIH = 5
+
+    /** The prayer missed most often this month (days before today). Null if none missed. */
+    fun mostMissed(c: Context, year: Int, month: Int): Pair<Int, Int>? {
+        val cal = Calendar.getInstance().apply { clear(); set(year, month, 1) }
+        val today = Calendar.getInstance()
+        val missed = IntArray(5)
+        for (d in 1..cal.getActualMaximum(Calendar.DAY_OF_MONTH)) {
+            cal.set(Calendar.DAY_OF_MONTH, d)
+            if (!cal.before(today) || key(cal) == todayKey()) break
+            val k = key(cal)
+            for (i in 0..4) if (!isDone(c, k, i)) missed[i]++
+        }
+        val i = missed.indices.maxByOrNull { missed[it] } ?: return null
+        return if (missed[i] == 0) null else i to missed[i]
+    }
+
+    /** Text summary of the last 7 days, for sharing. */
+    fun weekText(c: Context): String {
+        val cal = Calendar.getInstance()
+        var done = 0
+        val lines = StringBuilder()
+        val days = java.text.SimpleDateFormat("EEE d MMM", c.resources.configuration.locales[0])
+        val rows = mutableListOf<String>()
+        repeat(7) {
+            val k = key(cal)
+            val n = count(c, k)
+            done += n
+            rows.add("${days.format(cal.time)}: ${"✅".repeat(n)}${"▫️".repeat(5 - n)} $n/5")
+            cal.add(Calendar.DAY_OF_YEAR, -1)
+        }
+        rows.reversed().forEach { lines.append(it).append('\n') }
+        return c.getString(R.string.share_text, done, lines.toString())
+    }
+
     /** Full days (all 5) in a row, ending today (or yesterday if today isn't complete yet). */
     fun streak(c: Context): Int {
         val cal = Calendar.getInstance()

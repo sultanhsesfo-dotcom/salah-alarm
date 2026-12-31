@@ -181,6 +181,7 @@ object Scheduler {
 
     /** Cancels any old alarm and sets the next one. Call after any settings change. */
     fun scheduleNext(context: Context): NextAlarm? {
+        runCatching { Extras.scheduleAll(context) }
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         am.cancel(pending(context, null))
         val next = findNext(context) ?: return null

@@ -21,17 +21,17 @@ object Ui {
     var dark = false
 
     val GREEN_DARK = Color.parseColor("#0B3D2E")          // backgrounds (header, status bar)
-    val GREEN get() = if (dark) Color.parseColor("#2E9E72") else Color.parseColor("#14614A")
+    val GREEN: Int get() = if (dark) Color.parseColor("#2E9E72") else Color.parseColor("#14614A")
     val GOLD = Color.parseColor("#D4AF37")
-    val BG get() = if (dark) Color.parseColor("#0F1613") else Color.parseColor("#F3F5F2")
-    val CARD get() = if (dark) Color.parseColor("#1A2420") else Color.WHITE
-    val TEXT get() = if (dark) Color.parseColor("#E6EEE9") else Color.parseColor("#1D2B24")
-    val MUTED get() = if (dark) Color.parseColor("#94A39B") else Color.parseColor("#6B7A72")
-    val NEXT_BG get() = if (dark) Color.parseColor("#1E3A2E") else Color.parseColor("#E6F2EC")
+    val BG: Int get() = if (dark) Color.parseColor("#0F1613") else Color.parseColor("#F3F5F2")
+    val CARD: Int get() = if (dark) Color.parseColor("#1A2420") else Color.WHITE
+    val TEXT: Int get() = if (dark) Color.parseColor("#E6EEE9") else Color.parseColor("#1D2B24")
+    val MUTED: Int get() = if (dark) Color.parseColor("#94A39B") else Color.parseColor("#6B7A72")
+    val NEXT_BG: Int get() = if (dark) Color.parseColor("#1E3A2E") else Color.parseColor("#E6F2EC")
     /** Titles and headings. */
-    val TITLE get() = if (dark) Color.parseColor("#A8E0C5") else Color.parseColor("#0B3D2E")
-    val SUN_BG get() = if (dark) Color.parseColor("#2A2418") else Ui.SUN_BG
-    val SUN_TEXT get() = if (dark) Color.parseColor("#F2C46B") else Ui.SUN_TEXT
+    val TITLE: Int get() = if (dark) Color.parseColor("#A8E0C5") else Color.parseColor("#0B3D2E")
+    val SUN_BG: Int get() = if (dark) Color.parseColor("#2A2418") else Color.parseColor("#FBF3E4")
+    val SUN_TEXT: Int get() = if (dark) Color.parseColor("#F2C46B") else Color.parseColor("#8A5A00")
     val LATE = Color.parseColor("#E08A1E")
 
     fun dp(c: Context, v: Int) = (v * c.resources.displayMetrics.density).toInt()

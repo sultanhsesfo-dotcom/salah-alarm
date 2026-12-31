@@ -45,7 +45,7 @@ class MoreActivity : Activity() {
         items.forEachIndexed { i, (icon, label, intent) ->
             if (i % 2 == 0) {
                 row = LinearLayout(this)
-                col.addView(row, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = Ui.dp(this, 10) })
+                col.addView(row, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = Ui.dp(this@MoreActivity, 10) })
             }
             val tile = Ui.card(this, 14, 18).apply {
                 gravity = Gravity.CENTER

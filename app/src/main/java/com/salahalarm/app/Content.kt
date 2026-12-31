@@ -11,7 +11,7 @@ import android.widget.Toast
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Loads the built-in content files (assets/content/*.json) once and keeps them in memory. */
+/** Loads the built-in content files (the JSON files in assets/content) once and keeps them in memory. */
 object Content {
     private val cache = HashMap<String, JSONObject>()
 

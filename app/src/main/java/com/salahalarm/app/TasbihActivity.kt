@@ -3,7 +3,6 @@ package com.salahalarm.app
 import android.app.Activity
 import android.content.Context
 import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.VibrationEffect
@@ -31,8 +30,8 @@ class TasbihActivity : Activity() {
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Lang.wrap(newBase))
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        Ui.applyTheme(this)
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Ui.GREEN_DARK
         val dp = { v: Int -> Ui.dp(this, v) }
         val sp = getSharedPreferences("salah", MODE_PRIVATE)
         phrase = sp.getInt("tasbihPhrase", 0); target = sp.getInt("tasbihTarget", 0); count = sp.getInt("tasbihCount", 0)
@@ -41,41 +40,52 @@ class TasbihActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             setBackgroundColor(Ui.BG)
-            setPadding(dp(16), dp(16), dp(16), dp(24))
+            setPadding(dp(16), dp(16), dp(16), dp(16))
         }
         val bar = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        bar.addView(Ui.text(this, "‹", 30f, Ui.GREEN_DARK, true).apply {
+        bar.addView(Ui.text(this, "‹", 30f, Ui.TITLE, true).apply {
             setPadding(dp(4), 0, dp(16), dp(4)); setOnClickListener { finish() }
         })
-        bar.addView(Ui.text(this, getString(R.string.tasbih), 22f, Ui.GREEN_DARK, true))
+        bar.addView(Ui.text(this, getString(R.string.tasbih), 22f, Ui.TITLE, true))
         root.addView(bar, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
 
-        phraseText = Ui.text(this, "", 22f, Ui.GREEN_DARK, true).apply {
-            gravity = Gravity.CENTER; setPadding(0, dp(24), 0, dp(4))
+        phraseText = Ui.text(this, "", 22f, Ui.TITLE, true).apply {
+            gravity = Gravity.CENTER; setPadding(0, dp(12), 0, dp(2))
             setOnClickListener { phrase = (phrase + 1) % phrases.size; count = 0; show() }
         }
         root.addView(phraseText, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         root.addView(Ui.text(this, getString(R.string.tasbih_change_hint), 12f, Ui.MUTED).apply { gravity = Gravity.CENTER })
 
+        // Controls at the top, away from the counting area
+        val controls = LinearLayout(this).apply { gravity = Gravity.CENTER; setPadding(0, dp(10), 0, dp(10)) }
+        targetText = Ui.text(this, "", 14f, Ui.GREEN, true).apply {
+            background = Ui.rounded(this@TasbihActivity, Ui.NEXT_BG, 18); setPadding(dp(16), dp(8), dp(16), dp(8))
+            setOnClickListener { target = (target + 1) % targets.size; show() }
+        }
+        controls.addView(targetText)
+        controls.addView(Ui.text(this, "↺ " + getString(R.string.tasbih_reset), 14f, Ui.MUTED, true).apply {
+            background = Ui.rounded(this@TasbihActivity, Ui.CARD, 18); setPadding(dp(16), dp(8), dp(16), dp(8))
+            setOnClickListener { count = 0; show() }
+        }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(10) })
+        root.addView(controls, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+
+        // The whole lower part of the screen is the tap area
+        val pad = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            background = Ui.rounded(this@TasbihActivity, Ui.GREEN, 32)
+            isHapticFeedbackEnabled = false
+            setOnClickListener { tap() }
+        }
         countText = TextView(this).apply {
-            textSize = 64f
+            textSize = 84f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
             setTypeface(typeface, android.graphics.Typeface.BOLD)
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Ui.GREEN) }
-            setOnClickListener { tap() }
         }
-        root.addView(countText, LinearLayout.LayoutParams(dp(240), dp(240)).apply { topMargin = dp(28) })
-
-        targetText = Ui.text(this, "", 16f, Ui.GREEN, true).apply {
-            gravity = Gravity.CENTER; setPadding(dp(16), dp(20), dp(16), dp(8))
-            setOnClickListener { target = (target + 1) % targets.size; show() }
-        }
-        root.addView(targetText, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        root.addView(Ui.text(this, getString(R.string.tasbih_reset), 16f, Ui.MUTED, true).apply {
-            gravity = Gravity.CENTER; setPadding(dp(16), dp(8), dp(16), dp(8))
-            setOnClickListener { count = 0; show() }
-        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        pad.addView(countText)
+        pad.addView(Ui.text(this, getString(R.string.tasbih_tap_anywhere), 14f, Color.WHITE).apply { alpha = 0.75f; gravity = Gravity.CENTER })
+        root.addView(pad, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f).apply { topMargin = dp(4) })
         setContentView(root)
         show()
     }

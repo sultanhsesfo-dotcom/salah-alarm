@@ -4,7 +4,13 @@
         <item name="android:colorPrimary">#14614A</item>
         <item name="android:colorPrimaryDark">#0B3D2E</item>
         <item name="android:windowBackground">#F3F5F2</item>
-        <item name="android:colorAccent">#2E7D32</item>
+        <item name="android:colorAccent">#14614A</item>
+    </style>
+    <style name="AppTheme.Dark" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">#2E9E72</item>
+        <item name="android:colorPrimaryDark">#0B3D2E</item>
+        <item name="android:windowBackground">#0F1613</item>
+        <item name="android:colorAccent">#2E9E72</item>
     </style>
     <color name="ic_bg">#F6F3EC</color>
 </resources>

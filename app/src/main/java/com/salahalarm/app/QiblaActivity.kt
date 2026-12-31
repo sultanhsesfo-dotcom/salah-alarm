@@ -33,8 +33,8 @@ class QiblaActivity : Activity(), SensorEventListener {
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Lang.wrap(newBase))
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        Ui.applyTheme(this)
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Ui.GREEN_DARK
         val p = Prefs(this)
         qibla = bearing(p.lat, p.lon, 21.4225, 39.8262).toFloat()
         val dp = { v: Int -> Ui.dp(this, v) }
@@ -46,16 +46,16 @@ class QiblaActivity : Activity(), SensorEventListener {
             setPadding(dp(16), dp(16), dp(16), dp(24))
         }
         val bar = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        bar.addView(Ui.text(this, "‹", 30f, Ui.GREEN_DARK, true).apply {
+        bar.addView(Ui.text(this, "‹", 30f, Ui.TITLE, true).apply {
             setPadding(dp(4), 0, dp(16), dp(4)); setOnClickListener { finish() }
         })
-        bar.addView(Ui.text(this, getString(R.string.qibla), 22f, Ui.GREEN_DARK, true))
+        bar.addView(Ui.text(this, getString(R.string.qibla), 22f, Ui.TITLE, true))
         root.addView(bar, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
 
         root.addView(Ui.text(this, p.place, 14f, Ui.MUTED).apply { gravity = Gravity.CENTER; setPadding(0, dp(8), 0, 0) })
         compass = CompassView(this)
         root.addView(compass, LinearLayout.LayoutParams(dp(300), dp(300)).apply { topMargin = dp(24) })
-        info = Ui.text(this, "", 18f, Ui.GREEN_DARK, true).apply { gravity = Gravity.CENTER }
+        info = Ui.text(this, "", 18f, Ui.TITLE, true).apply { gravity = Gravity.CENTER }
         root.addView(info, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(20) })
         root.addView(Ui.text(this, getString(R.string.qibla_hint), 13f, Ui.MUTED).apply {
             gravity = Gravity.CENTER; setPadding(dp(8), dp(16), dp(8), 0)

@@ -12,7 +12,7 @@
     <string name="in_hms">in %1$s</string>
     <string name="reminder_at">Reminder: %1$s at %2$s</string>
     <string name="no_reminders">No reminders set</string>
-    <string name="tap_prayer_hint">Tap a prayer to change its sound</string>
+    <string name="tap_prayer_hint">Tap a prayer to change its sound. Tap the circle after you pray: once = on time, twice = late.</string>
     <string name="reminder_off">Reminder off</string>
     <string name="at_prayer_time">At prayer time</string>
     <string name="min_before">%1$d min before</string>
@@ -153,4 +153,96 @@
     <string name="hijri_adjust">Hijri date</string>
     <string name="hijri_adjust_hint">If the Hijri date differs from your local moon sighting, change it by one day here.</string>
     <string name="open_settings">Open settings</string>
+
+    <!-- v0.19 -->
+    <string name="tab_home">Home</string>
+    <string name="tab_duas">Duas</string>
+    <string name="tab_quran">Quran</string>
+    <string name="tab_record">Record</string>
+    <string name="tab_more">More</string>
+    <string name="tick_none">Not marked</string>
+    <string name="tick_on_time">On time</string>
+    <string name="tick_late">Late</string>
+    <string name="tick_hint">Tap the circle after you pray: once = on time, twice = late, three times = clear.</string>
+    <string name="theme">Theme</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_system">Follow phone</string>
+    <string name="remind_me">Remind me</string>
+    <string name="before_prayer_time">Before prayer time</string>
+    <string name="minutes_hint">Minutes before (1 to %1$d)</string>
+    <string name="remind_me_hint">Type how many minutes before. The most is %1$d minutes. This is for all five prayers.</string>
+    <string name="tasbih_tap_anywhere">Tap anywhere here</string>
+    <string name="dashboard">My dashboard</string>
+    <string name="last_7_days">Last 7 days</string>
+    <string name="each_prayer_month">Each prayer this month</string>
+    <string name="on_time_vs_late">On time and late this month</string>
+    <string name="not_marked">Not marked</string>
+    <string name="dashboard_private">Your record stays only on your phone.</string>
+    <string name="duas_sub">From Hisn al-Muslim (Fortress of the Muslim)</string>
+    <string name="search_duas">Search duas</string>
+    <string name="favourites">Favourites</string>
+    <string name="no_favourites">No favourites yet. Tap ☆ on a dua to keep it here.</string>
+    <string name="dua_note">Arabic from Hisn al-Muslim. Meanings are being added step by step; where there is no meaning yet, the original Arabic source is shown.</string>
+    <string name="repeat_times">Say %1$d times</string>
+    <string name="transliteration">How to read</string>
+    <string name="meaning">Meaning</string>
+    <string name="source_is">Source: %1$s</string>
+    <string name="source_arabic">Source (Arabic)</string>
+    <string name="copy">Copy</string>
+    <string name="share">Share</string>
+    <string name="copied">Copied</string>
+    <string name="quran_sub">Arabic text: Tanzil. English meaning: Marmaduke Pickthall.</string>
+    <string name="continue_reading">Continue reading</string>
+    <string name="ayah_n">Ayah %1$d</string>
+    <string name="search_quran">Search surah or words</string>
+    <string name="bookmarks">Bookmarks</string>
+    <string name="surahs">Surahs</string>
+    <string name="in_meaning">In the meaning</string>
+    <string name="nothing_found">Nothing found</string>
+    <string name="madani">Madani</string>
+    <string name="makki">Makki</string>
+    <string name="ayahs_n">%1$d ayahs</string>
+    <string name="quran_ref">Quran, %1$s %2$d:%3$d</string>
+    <string name="islamic_calendar">Islamic calendar</string>
+    <string name="names99">99 Names of Allah</string>
+    <string name="salah_guide">How to pray</string>
+    <string name="umrah_guide">Umrah guide</string>
+    <string name="hajj_guide">Hajj guide</string>
+    <string name="zakat">Zakat calculator</string>
+    <string name="greetings">Islamic phrases</string>
+    <string name="hadith">Hadith</string>
+    <string name="long_press_share">Press and hold a card to share it.</string>
+    <string name="content_note">A short guide only. Learn the full rules from a trusted scholar.</string>
+    <string name="zakat_intro">Zakat is 2.5% of savings you have held for one full Islamic year, when they are above the nisab.</string>
+    <string name="zakat_prices">Today\'s price (per gram)</string>
+    <string name="gold_price">Gold price per gram</string>
+    <string name="silver_price">Silver price per gram</string>
+    <string name="zakat_assets">What you have</string>
+    <string name="z_cash">Cash and bank savings</string>
+    <string name="z_gold_g">Gold you own (grams)</string>
+    <string name="z_silver_g">Silver you own (grams)</string>
+    <string name="z_business">Business goods and investments</string>
+    <string name="z_owed">Money others owe you (that you expect back)</string>
+    <string name="zakat_debts">What you owe</string>
+    <string name="z_debts">Debts due now</string>
+    <string name="zakat_enter">Enter the gold or silver price to see the result.</string>
+    <string name="zakat_note">Nisab: 85 g of gold or 595 g of silver. When both prices are entered, the lower nisab (silver) is used. Ask a scholar about your own case.</string>
+    <string name="z_total">Total zakatable wealth: %1$s</string>
+    <string name="z_nisab">Nisab: %1$s</string>
+    <string name="z_due">Zakat due: %1$s</string>
+    <string name="z_not_due">Below the nisab: no zakat due.</string>
+    <string name="cal_legend">Big number: Hijri day. Small number: date. ○ = White Days (13–15).</string>
+    <string name="no_special_days">No special day this month. See the weekly Sunnah below.</string>
+    <string name="every_week">Every week and every month</string>
+    <string name="whole_year">Special days of the year</string>
+    <string name="whole_month">The whole month</string>
+    <string name="history">What happened</string>
+    <string name="sunnah_acts">What the Prophet ﷺ taught us to do</string>
+    <string name="cal_note">Hijri dates follow the calculated calendar. Your country may differ by a day after moon sighting; change it in Settings.</string>
+    <string-array name="hijri_months">
+        <item>Muharram</item><item>Safar</item><item>Rabi\' al-Awwal</item><item>Rabi\' al-Thani</item>
+        <item>Jumada al-Ula</item><item>Jumada al-Akhirah</item><item>Rajab</item><item>Sha\'ban</item>
+        <item>Ramadan</item><item>Shawwal</item><item>Dhul Qa\'dah</item><item>Dhul Hijjah</item>
+    </string-array>
 </resources>

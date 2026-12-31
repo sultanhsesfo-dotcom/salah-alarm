@@ -27,7 +27,7 @@ enum class SoundMode(val labelRes: Int, val shortRes: Int) {
 object Prayers {
     private val NAME_RES = listOf(R.string.fajr, R.string.dhuhr, R.string.asr, R.string.maghrib, R.string.isha)
     fun name(c: Context, i: Int): String = c.getString(NAME_RES[i])
-    val BEFORE_OPTIONS = listOf(0, 5, 10, 15, 20, 30)
+    const val MAX_BEFORE = 20
 
     /** Methods offered. Check against the local masjid. */
     val METHODS = listOf(
@@ -90,9 +90,9 @@ class Prefs(private val context: Context) {
         set(v) = sp.edit().putBoolean("showSheikh", v).apply()
 
     fun availableModes(): List<SoundMode> =
-        SoundMode.values().filter { (it != SoundMode.SOFT || showSheikh) && (it != SoundMode.SON || Sounds.hasSon(context)) }
+        SoundMode.values().filter { (it != SoundMode.SOFT || (showSheikh && Sounds.hasSheikh(context))) && (it != SoundMode.SON || Sounds.hasSon(context)) }
 
-    private fun fix(m: SoundMode) = if (m == SoundMode.SOFT && !showSheikh) SoundMode.TAKBIR else m
+    private fun fix(m: SoundMode) = if (m == SoundMode.SOFT && (!showSheikh || !Sounds.hasSheikh(context))) SoundMode.TAKBIR else m
 
     fun sound(i: Int): SoundMode = fix(
         runCatching { SoundMode.valueOf(sp.getString("sound_$i", SoundMode.TAKBIR.name)!!) }
@@ -104,8 +104,9 @@ class Prefs(private val context: Context) {
             .getOrDefault(SoundMode.TAKBIR))
     fun setLastSound(i: Int, m: SoundMode) = sp.edit().putString("last_$i", m.name).apply()
 
-    fun before(i: Int): Int = sp.getInt("before_$i", 10)
-    fun setBefore(i: Int, min: Int) = sp.edit().putInt("before_$i", min).apply()
+    /** One setting for all prayers: 0 = at prayer time (default), or 1..20 minutes before. */
+    fun before(@Suppress("UNUSED_PARAMETER") i: Int = 0): Int = sp.getInt("remindBefore", 0).coerceIn(0, Prayers.MAX_BEFORE)
+    fun setBefore(min: Int) = sp.edit().putInt("remindBefore", min.coerceIn(0, Prayers.MAX_BEFORE)).apply()
 
     /** Name of the person's own sound file for a prayer (file itself is in app storage). */
     fun customName(i: Int): String? = sp.getString("customName_$i", null)

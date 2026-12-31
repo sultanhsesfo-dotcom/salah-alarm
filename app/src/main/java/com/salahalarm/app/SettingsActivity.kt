@@ -29,9 +29,9 @@ class SettingsActivity : Activity() {
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Lang.wrap(newBase))
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        Ui.applyTheme(this)
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
-        window.statusBarColor = Ui.GREEN_DARK
         col = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Ui.BG)
@@ -82,7 +82,7 @@ class SettingsActivity : Activity() {
     private fun smallButton(text: String, primary: Boolean, onClick: () -> Unit) = Button(this).apply {
         this.text = text
         isAllCaps = false
-        setTextColor(if (primary) android.graphics.Color.WHITE else Ui.GREEN_DARK)
+        setTextColor(if (primary) android.graphics.Color.WHITE else Ui.TITLE)
         background = Ui.rounded(this@SettingsActivity, if (primary) Ui.GREEN else Ui.NEXT_BG, 20)
         setOnClickListener { onClick() }
     }
@@ -94,15 +94,16 @@ class SettingsActivity : Activity() {
     private fun render() {
         col.removeAllViews()
         val bar = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        bar.addView(Ui.text(this, "‹", 30f, Ui.GREEN_DARK, true).apply {
+        bar.addView(Ui.text(this, "‹", 30f, Ui.TITLE, true).apply {
             setPadding(dp(4), 0, dp(16), dp(4)); setOnClickListener { finish() }
         })
-        bar.addView(Ui.text(this, getString(R.string.settings), 22f, Ui.GREEN_DARK, true))
+        bar.addView(Ui.text(this, getString(R.string.settings), 22f, Ui.TITLE, true))
         col.addView(bar)
 
         // General
         col.addView(section(getString(R.string.sec_general)))
         col.addView(row(getString(R.string.language), Lang.NATIVE[Lang.TAGS.indexOf(Lang.current(this)).coerceAtLeast(0)]) { chooseLanguage() })
+        col.addView(row(getString(R.string.theme), getString(themeLabel(Ui.themeMode(this)))) { chooseTheme() })
 
         // Prayer times
         col.addView(section(getString(R.string.sec_prayer_times)))
@@ -113,10 +114,11 @@ class SettingsActivity : Activity() {
 
         // Sounds
         col.addView(section(getString(R.string.sec_sounds)))
+        col.addView(row(getString(R.string.remind_me), MainActivity.beforeLabel(this, prefs.before())) { chooseRemindMe() })
         col.addView(row(getString(R.string.adhan_voice),
             getString(if (prefs.voice == "NASSER") R.string.voice_nasser else R.string.voice_mishary)) { chooseVoice() })
         if (prefs.voice == "NASSER") col.addView(hint(getString(R.string.nasser_fajr_note)))
-        col.addView(switchRow(getString(R.string.show_sheikh), getString(R.string.show_sheikh_sub), prefs.showSheikh) {
+        if (Sounds.hasSheikh(this)) col.addView(switchRow(getString(R.string.show_sheikh), getString(R.string.show_sheikh_sub), prefs.showSheikh) {
             prefs.showSheikh = it
             Scheduler.scheduleNext(this)
             render()
@@ -169,7 +171,7 @@ class SettingsActivity : Activity() {
         col.addView(section(getString(R.string.sec_credits)))
         val credits = card()
         credits.addView(Ui.text(this, getString(R.string.credit_adhan), 14f, Ui.TEXT).apply { setPadding(0, 0, 0, dp(10)) })
-        if (prefs.showSheikh) {
+        if (prefs.showSheikh && Sounds.hasSheikh(this)) {
             credits.addView(Ui.text(this, getString(R.string.credit_reminder), 14f, Ui.TEXT, true))
             credits.addView(Ui.text(this, "instagram.com/asaam.pro", 14f, Ui.GREEN).apply {
                 setPadding(0, dp(2), 0, dp(10))
@@ -196,6 +198,64 @@ class SettingsActivity : Activity() {
                 startActivity(Intent(this, SettingsActivity::class.java))
                 finish()
             }.show()
+    }
+
+    private fun themeLabel(m: String) = when (m) { "LIGHT" -> R.string.theme_light; "DARK" -> R.string.theme_dark; else -> R.string.theme_system }
+
+    private fun chooseTheme() {
+        val ids = listOf("SYSTEM", "LIGHT", "DARK")
+        AlertDialog.Builder(this)
+            .setTitle(R.string.theme)
+            .setSingleChoiceItems(ids.map { getString(themeLabel(it)) }.toTypedArray(), ids.indexOf(Ui.themeMode(this)).coerceAtLeast(0)) { d, which ->
+                d.dismiss()
+                getSharedPreferences("salah", Context.MODE_PRIVATE).edit().putString("theme", ids[which]).commit()
+                PrayerWidget.updateAll(this)
+                startActivity(Intent(this, MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK))
+                startActivity(Intent(this, SettingsActivity::class.java))
+                finish()
+            }.show()
+    }
+
+    /** "At prayer time" (default) or "Before prayer time" with a typed number of minutes, up to 20. */
+    private fun chooseRemindMe() {
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(22), dp(8), dp(22), 0) }
+        val group = android.widget.RadioGroup(this)
+        val atTime = android.widget.RadioButton(this).apply { id = View.generateViewId(); text = getString(R.string.at_prayer_time) }
+        val before = android.widget.RadioButton(this).apply { id = View.generateViewId(); text = getString(R.string.before_prayer_time) }
+        group.addView(atTime); group.addView(before)
+        box.addView(group)
+        val num = android.widget.EditText(this).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            hint = getString(R.string.minutes_hint, Prayers.MAX_BEFORE)
+            filters = arrayOf<android.text.InputFilter>(android.text.InputFilter.LengthFilter(2))
+            if (prefs.before() > 0) setText(prefs.before().toString())
+        }
+        box.addView(num, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        box.addView(hint(getString(R.string.remind_me_hint, Prayers.MAX_BEFORE)))
+        group.check(if (prefs.before() > 0) before.id else atTime.id)
+        num.isEnabled = prefs.before() > 0
+        group.setOnCheckedChangeListener { _, id -> num.isEnabled = id == before.id; if (num.isEnabled) num.requestFocus() }
+        val dlg = AlertDialog.Builder(this)
+            .setTitle(R.string.remind_me)
+            .setView(box)
+            .setPositiveButton(android.R.string.ok, null)
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+        dlg.setOnShowListener {
+            dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                if (group.checkedRadioButtonId == atTime.id) prefs.setBefore(0)
+                else {
+                    val n = num.text.toString().toIntOrNull()
+                    if (n == null || n < 1 || n > Prayers.MAX_BEFORE) {
+                        num.error = getString(R.string.minutes_hint, Prayers.MAX_BEFORE); return@setOnClickListener
+                    }
+                    prefs.setBefore(n)
+                }
+                Scheduler.scheduleNext(this); dlg.dismiss(); render()
+            }
+        }
+        dlg.show()
     }
 
     private fun chooseMethod() {

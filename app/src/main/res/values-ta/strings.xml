@@ -11,7 +11,7 @@
     <string name="in_hms">இன்னும் %1$s</string>
     <string name="reminder_at">நினைவூட்டல்: %1$s, %2$s மணிக்கு</string>
     <string name="no_reminders">நினைவூட்டல் எதுவும் அமைக்கப்படவில்லை</string>
-    <string name="tap_prayer_hint">ஒலியை மாற்ற, தொழுகையைத் தொடவும்</string>
+    <string name="tap_prayer_hint">ஒலியை மாற்ற, தொழுகையைத் தொடவும். தொழுத பின் வட்டத்தைத் தொடவும்: ஒரு முறை = நேரத்தில், இரண்டு முறை = தாமதம்.</string>
     <string name="reminder_off">நினைவூட்டல் நிறுத்தப்பட்டுள்ளது</string>
     <string name="at_prayer_time">தொழுகை நேரத்தில்</string>
     <string name="min_before">%1$d நிமிடம் முன்பு</string>
@@ -152,4 +152,96 @@
     <string name="hijri_adjust">ஹிஜ்ரி தேதி</string>
     <string name="hijri_adjust_hint">ஹிஜ்ரி தேதி உங்கள் பகுதி பிறையிலிருந்து வேறுபட்டால், இங்கே ஒரு நாள் மாற்றவும்.</string>
     <string name="open_settings">அமைப்புகளைத் திற</string>
+
+    <!-- v0.19 -->
+    <string name="tab_home">முகப்பு</string>
+    <string name="tab_duas">துஆக்கள்</string>
+    <string name="tab_quran">குர்ஆன்</string>
+    <string name="tab_record">பதிவு</string>
+    <string name="tab_more">மேலும்</string>
+    <string name="tick_none">குறிக்கவில்லை</string>
+    <string name="tick_on_time">நேரத்தில்</string>
+    <string name="tick_late">தாமதம்</string>
+    <string name="tick_hint">தொழுத பின் வட்டத்தைத் தொடவும்: ஒரு முறை = நேரத்தில், இரண்டு முறை = தாமதம், மூன்று முறை = நீக்கு.</string>
+    <string name="theme">தோற்றம்</string>
+    <string name="theme_light">வெளிச்சம்</string>
+    <string name="theme_dark">இருள்</string>
+    <string name="theme_system">போனின் அமைப்பு</string>
+    <string name="remind_me">நினைவூட்டல்</string>
+    <string name="before_prayer_time">தொழுகை நேரத்திற்கு முன்</string>
+    <string name="minutes_hint">எத்தனை நிமிடம் முன் (1 முதல் %1$d)</string>
+    <string name="remind_me_hint">எத்தனை நிமிடம் முன் என்று எண்ணை எழுதவும். அதிகபட்சம் %1$d நிமிடம். இது ஐந்து தொழுகைகளுக்கும் பொருந்தும்.</string>
+    <string name="tasbih_tap_anywhere">இங்கே எங்கு வேண்டுமானாலும் தொடவும்</string>
+    <string name="dashboard">என் டாஷ்போர்டு</string>
+    <string name="last_7_days">கடந்த 7 நாட்கள்</string>
+    <string name="each_prayer_month">இந்த மாதம் ஒவ்வொரு தொழுகையும்</string>
+    <string name="on_time_vs_late">இந்த மாதம் நேரத்தில் / தாமதம்</string>
+    <string name="not_marked">குறிக்கவில்லை</string>
+    <string name="dashboard_private">உங்கள் பதிவு உங்கள் போனில் மட்டுமே இருக்கும்.</string>
+    <string name="duas_sub">ஹிஸ்னுல் முஸ்லிம் நூலிலிருந்து</string>
+    <string name="search_duas">துஆக்களைத் தேடவும்</string>
+    <string name="favourites">பிடித்தவை</string>
+    <string name="no_favourites">இன்னும் எதுவும் இல்லை. ஒரு துஆவில் ☆ தொட்டு இங்கே சேர்க்கவும்.</string>
+    <string name="dua_note">அரபி ஹிஸ்னுல் முஸ்லிமிலிருந்து. பொருள் படிப்படியாகச் சேர்க்கப்படுகிறது; பொருள் இல்லாத இடத்தில் அரபி மூல ஆதாரம் காட்டப்படும்.</string>
+    <string name="repeat_times">%1$d முறை ஓதவும்</string>
+    <string name="transliteration">ஓதும் முறை</string>
+    <string name="meaning">பொருள்</string>
+    <string name="source_is">ஆதாரம்: %1$s</string>
+    <string name="source_arabic">ஆதாரம் (அரபி)</string>
+    <string name="copy">நகலெடு</string>
+    <string name="share">பகிர்</string>
+    <string name="copied">நகலெடுக்கப்பட்டது</string>
+    <string name="quran_sub">அரபி: Tanzil. ஆங்கிலப் பொருள்: மர்மடியூக் பிக்தால். தமிழ் பொருள் அனுமதி கிடைத்த பின் சேர்க்கப்படும்.</string>
+    <string name="continue_reading">தொடர்ந்து ஓதவும்</string>
+    <string name="ayah_n">வசனம் %1$d</string>
+    <string name="search_quran">சூரா அல்லது வார்த்தையைத் தேடவும்</string>
+    <string name="bookmarks">புக்மார்க்குகள்</string>
+    <string name="surahs">சூராக்கள்</string>
+    <string name="in_meaning">பொருளில்</string>
+    <string name="nothing_found">எதுவும் கிடைக்கவில்லை</string>
+    <string name="madani">மதனீ</string>
+    <string name="makki">மக்கீ</string>
+    <string name="ayahs_n">%1$d வசனங்கள்</string>
+    <string name="quran_ref">குர்ஆன், %1$s %2$d:%3$d</string>
+    <string name="islamic_calendar">இஸ்லாமிய நாட்காட்டி</string>
+    <string name="names99">அல்லாஹ்வின் 99 பெயர்கள்</string>
+    <string name="salah_guide">தொழுகை முறை</string>
+    <string name="umrah_guide">உம்ரா வழிகாட்டி</string>
+    <string name="hajj_guide">ஹஜ் வழிகாட்டி</string>
+    <string name="zakat">ஸகாத் கணக்கீடு</string>
+    <string name="greetings">இஸ்லாமிய வாழ்த்துகள்</string>
+    <string name="hadith">ஹதீஸ்</string>
+    <string name="long_press_share">பகிர, அட்டையை அழுத்திப் பிடிக்கவும்.</string>
+    <string name="content_note">இது சுருக்கமான வழிகாட்டி மட்டுமே. முழு விதிமுறைகளை நம்பகமான அறிஞரிடம் கற்றுக் கொள்ளுங்கள்.</string>
+    <string name="zakat_intro">ஒரு முழு இஸ்லாமிய ஆண்டு உங்களிடம் இருந்த சேமிப்பு நிஸாப் அளவை மிஞ்சினால், அதில் 2.5% ஸகாத் ஆகும்.</string>
+    <string name="zakat_prices">இன்றைய விலை (ஒரு கிராம்)</string>
+    <string name="gold_price">தங்கம் ஒரு கிராம் விலை</string>
+    <string name="silver_price">வெள்ளி ஒரு கிராம் விலை</string>
+    <string name="zakat_assets">உங்களிடம் உள்ளவை</string>
+    <string name="z_cash">ரொக்கம், வங்கிச் சேமிப்பு</string>
+    <string name="z_gold_g">உங்கள் தங்கம் (கிராம்)</string>
+    <string name="z_silver_g">உங்கள் வெள்ளி (கிராம்)</string>
+    <string name="z_business">வியாபாரப் பொருட்கள், முதலீடுகள்</string>
+    <string name="z_owed">மற்றவர்கள் உங்களுக்குத் தர வேண்டிய பணம் (திரும்பக் கிடைக்கும் என்பது)</string>
+    <string name="zakat_debts">நீங்கள் தர வேண்டியவை</string>
+    <string name="z_debts">இப்போது செலுத்த வேண்டிய கடன்</string>
+    <string name="zakat_enter">முடிவைப் பார்க்க தங்கம் அல்லது வெள்ளி விலையை எழுதவும்.</string>
+    <string name="zakat_note">நிஸாப்: 85 கிராம் தங்கம் அல்லது 595 கிராம் வெள்ளி. இரண்டு விலையும் கொடுத்தால், குறைந்த நிஸாப் (வெள்ளி) எடுக்கப்படும். உங்கள் நிலைக்கு அறிஞரிடம் கேளுங்கள்.</string>
+    <string name="z_total">ஸகாத் கணக்கிடப்படும் மொத்தச் செல்வம்: %1$s</string>
+    <string name="z_nisab">நிஸாப்: %1$s</string>
+    <string name="z_due">செலுத்த வேண்டிய ஸகாத்: %1$s</string>
+    <string name="z_not_due">நிஸாபுக்குக் குறைவு: ஸகாத் கடமை இல்லை.</string>
+    <string name="cal_legend">பெரிய எண்: ஹிஜ்ரி நாள். சிறிய எண்: தேதி. ○ = அய்யாமுல் பீழ் (13–15).</string>
+    <string name="no_special_days">இந்த மாதம் சிறப்பு நாள் இல்லை. கீழே வாராந்திர சுன்னத்தைப் பாருங்கள்.</string>
+    <string name="every_week">ஒவ்வொரு வாரமும் ஒவ்வொரு மாதமும்</string>
+    <string name="whole_year">ஆண்டின் சிறப்பு நாட்கள்</string>
+    <string name="whole_month">மாதம் முழுவதும்</string>
+    <string name="history">நடந்தது என்ன</string>
+    <string name="sunnah_acts">நபி ﷺ கற்றுத்தந்த செயல்கள்</string>
+    <string name="cal_note">ஹிஜ்ரி தேதி கணக்கிடப்பட்ட நாட்காட்டியின்படி. பிறை பார்த்ததால் உங்கள் நாட்டில் ஒரு நாள் மாறலாம்; அமைப்புகளில் மாற்றவும்.</string>
+    <string-array name="hijri_months">
+        <item>முஹர்ரம்</item><item>ஸஃபர்</item><item>ரபீஉல் அவ்வல்</item><item>ரபீஉல் ஆகிர்</item>
+        <item>ஜுமாதல் ஊலா</item><item>ஜுமாதல் ஆகிரா</item><item>ரஜப்</item><item>ஷஅபான்</item>
+        <item>ரமளான்</item><item>ஷவ்வால்</item><item>துல்கஃதா</item><item>துல்ஹஜ்</item>
+    </string-array>
 </resources>

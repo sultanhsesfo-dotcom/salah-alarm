@@ -63,6 +63,7 @@ object Hijri {
     fun ofMillis(c: Context, t: Long): HijrahDate =
         date(c, Instant.ofEpochMilli(t).atZone(ZoneId.systemDefault()).toLocalDate())
 
+    fun adjust(c: Context) = ExtraPrefs(c).hijriAdjust
     fun month(h: HijrahDate) = h.get(ChronoField.MONTH_OF_YEAR)
     fun day(h: HijrahDate) = h.get(ChronoField.DAY_OF_MONTH)
 
@@ -144,7 +145,9 @@ object Extras {
 
         // Widget: refresh just after the next prayer time
         val nextPrayer = days.take(2).flatten().map { it.time }.filter { it > now }.minOrNull()
-        set(c, A_WIDGET, nextPrayer?.plus(2000))
+        // Widget: after the next prayer, and at least every hour so the verse changes.
+        val nextHour = (System.currentTimeMillis() / 3_600_000L + 1) * 3_600_000L + 1000
+        set(c, A_WIDGET, listOfNotNull(nextPrayer?.plus(2000), nextHour).min())
         PrayerWidget.updateAll(c)
     }
 

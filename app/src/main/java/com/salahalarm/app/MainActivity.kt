@@ -37,6 +37,7 @@ class MainActivity : Activity() {
     private lateinit var dateLine: TextView
     private lateinit var locCard: LinearLayout
     private lateinit var content: LinearLayout
+    private lateinit var legend: LinearLayout
     private lateinit var nextName: TextView
     private lateinit var nextTime: TextView
     private lateinit var countdown: TextView
@@ -67,10 +68,10 @@ class MainActivity : Activity() {
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Lang.wrap(newBase))
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        Ui.applyTheme(this)
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
         places = Places(this) { onLocationSaved() }
-        window.statusBarColor = Ui.GREEN_DARK
         Lang.ensureSet(this)
         setContentView(buildUi())
         if (!prefs.languageChosen) askLanguage()
@@ -111,42 +112,9 @@ class MainActivity : Activity() {
         }
 
         val bar = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        bar.addView(Ui.text(this, getString(R.string.app_name), 20f, Ui.GREEN_DARK, true).apply {
+        bar.addView(Ui.text(this, getString(R.string.app_name), 20f, Ui.TITLE, true).apply {
             maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
         }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-        bar.addView(TextView(this).apply {
-            text = "📿"
-            textSize = 18f
-            gravity = Gravity.CENTER
-            background = Ui.rounded(this@MainActivity, Ui.CARD, 22)
-            contentDescription = getString(R.string.tasbih)
-            setOnClickListener { startActivity(Intent(this@MainActivity, TasbihActivity::class.java)) }
-        }, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(6) })
-        bar.addView(TextView(this).apply {
-            text = "📅"
-            textSize = 20f
-            gravity = Gravity.CENTER
-            background = Ui.rounded(this@MainActivity, Ui.CARD, 24)
-            contentDescription = getString(R.string.record_title)
-            setOnClickListener { startActivity(Intent(this@MainActivity, RecordActivity::class.java)) }
-        }, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(6) })
-        bar.addView(TextView(this).apply {
-            text = "🧭"
-            textSize = 20f
-            gravity = Gravity.CENTER
-            background = Ui.rounded(this@MainActivity, Ui.CARD, 24)
-            contentDescription = getString(R.string.qibla)
-            setOnClickListener {
-                if (prefs.hasLocation) startActivity(Intent(this@MainActivity, QiblaActivity::class.java))
-                else places.useCurrent()
-            }
-        }, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(6) })
-        bar.addView(ImageButton(this).apply {
-            setImageResource(android.R.drawable.ic_menu_preferences)
-            background = Ui.rounded(this@MainActivity, Ui.CARD, 24)
-            contentDescription = getString(R.string.settings)
-            setOnClickListener { startActivity(Intent(this@MainActivity, SettingsActivity::class.java)) }
-        }, LinearLayout.LayoutParams(dp(44), dp(44)))
         root.addView(bar)
 
         dateLine = Ui.text(this, "", 14f, Ui.MUTED)
@@ -174,7 +142,7 @@ class MainActivity : Activity() {
         // Ramadan card (shown only in Ramadan)
         ramadanCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = Ui.rounded(this@MainActivity, Color.parseColor("#FBF3E4"), 16)
+            background = Ui.rounded(this@MainActivity, Ui.SUN_BG, 16)
             setPadding(dp(18), dp(12), dp(18), dp(12))
         }
         content.addView(ramadanCard, lp(12))
@@ -224,13 +192,27 @@ class MainActivity : Activity() {
         tabs.addView(tabTomorrow, LinearLayout.LayoutParams(0, dp(42), 1f))
         content.addView(tabs, lp(14))
 
+        legend = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(6), 0, dp(6), 0) }
+        legend.addView(dot(null)); legend.addView(Ui.text(this, getString(R.string.tick_none), 12f, Ui.MUTED).apply { setPadding(dp(4), 0, dp(12), 0) })
+        legend.addView(dot(Ui.GREEN)); legend.addView(Ui.text(this, getString(R.string.tick_on_time), 12f, Ui.MUTED).apply { setPadding(dp(4), 0, dp(12), 0) })
+        legend.addView(dot(Ui.LATE)); legend.addView(Ui.text(this, getString(R.string.tick_late), 12f, Ui.MUTED).apply { setPadding(dp(4), 0, 0, 0) })
+        content.addView(legend, lp(10))
+
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        content.addView(list, lp(6))
+        content.addView(list, lp(4))
         content.addView(Ui.text(this, getString(R.string.tap_prayer_hint), 12f, Ui.MUTED).apply {
             gravity = Gravity.CENTER
         }, lp(10))
 
-        return ScrollView(this).apply { setBackgroundColor(Ui.BG); addView(root, MATCH_PARENT, WRAP_CONTENT) }
+        return Ui.screen(this, ScrollView(this).apply { setBackgroundColor(Ui.BG); addView(root, MATCH_PARENT, WRAP_CONTENT) }, Ui.Tab.HOME)
+    }
+
+    private fun dot(color: Int?) = View(this).apply {
+        background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            if (color != null) setColor(color) else setStroke(dp(2), Ui.MUTED)
+        }
+        layoutParams = LinearLayout.LayoutParams(dp(12), dp(12))
     }
 
     private fun tab(label: String, onClick: () -> Unit) = TextView(this).apply {
@@ -243,7 +225,7 @@ class MainActivity : Activity() {
     private fun bigButton(label: String, primary: Boolean, onClick: () -> Unit) = Button(this).apply {
         text = label
         isAllCaps = false
-        setTextColor(if (primary) Color.WHITE else Ui.GREEN_DARK)
+        setTextColor(if (primary) Color.WHITE else Ui.TITLE)
         background = Ui.rounded(this@MainActivity, if (primary) Ui.GREEN else Ui.NEXT_BG, 24)
         setOnClickListener { onClick() }
     }
@@ -283,6 +265,7 @@ class MainActivity : Activity() {
         val modesNow = (0..4).map { prefs.sound(it) }.distinct()
         allSoundValue.text = if (modesNow.size == 1) getString(modesNow[0].shortRes) else getString(R.string.mixed)
 
+        legend.visibility = if (dayOffset == 0) View.VISIBLE else View.GONE
         styleTab(tabToday, dayOffset == 0)
         styleTab(tabTomorrow, dayOffset == 1)
 
@@ -368,12 +351,21 @@ class MainActivity : Activity() {
                 setTextColor(Color.WHITE)
                 setTypeface(typeface, android.graphics.Typeface.BOLD)
                 background = if (done) android.graphics.drawable.GradientDrawable().apply {
-                    shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(if (late) LATE else Ui.GREEN)
+                    shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(if (late) Ui.LATE else Ui.GREEN)
                 } else android.graphics.drawable.GradientDrawable().apply {
                     shape = android.graphics.drawable.GradientDrawable.OVAL; setStroke(dp(2), Ui.MUTED)
                 }
                 contentDescription = getString(R.string.mark_prayed)
-                setOnClickListener { Tracker.cycle(this@MainActivity, Tracker.todayKey(), i); refresh() }
+                setOnClickListener {
+                    Tracker.cycle(this@MainActivity, Tracker.todayKey(), i)
+                    val st = when {
+                        !Tracker.isDone(this@MainActivity, Tracker.todayKey(), i) -> R.string.tick_none
+                        Tracker.isLate(this@MainActivity, Tracker.todayKey(), i) -> R.string.tick_late
+                        else -> R.string.tick_on_time
+                    }
+                    Toast.makeText(this@MainActivity, "${Prayers.name(this@MainActivity, i)}: ${getString(st)}", Toast.LENGTH_SHORT).show()
+                    refresh()
+                }
             }, LinearLayout.LayoutParams(dp(30), dp(30)).apply { marginEnd = dp(12) })
         }
         val left = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -385,7 +377,7 @@ class MainActivity : Activity() {
             maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
         })
         card.addView(left, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-        card.addView(Ui.text(this, time, 20f, if (isNext) Ui.GREEN_DARK else Ui.TEXT, true))
+        card.addView(Ui.text(this, time, 20f, if (isNext) Ui.TITLE else Ui.TEXT, true))
 
         val on = mode != SoundMode.OFF
         card.addView(TextView(this).apply {
@@ -407,7 +399,7 @@ class MainActivity : Activity() {
         ramadanCard.removeAllViews()
         if (!Hijri.isRamadan(this)) { ramadanCard.visibility = View.GONE; return }
         ramadanCard.visibility = View.VISIBLE
-        val brown = Color.parseColor("#8A5A00")
+        val brown = Ui.SUN_TEXT
         // Next Suhoor end (Fajr) and next Iftar (Maghrib)
         val fajr = if (today[0].time > now) today[0].time else PrayerCalc.times(this, Date(now + 86_400_000L))[0].time
         val iftar = if (today[3].time > now) today[3].time else PrayerCalc.times(this, Date(now + 86_400_000L))[3].time
@@ -431,7 +423,7 @@ class MainActivity : Activity() {
         val done = Tracker.isDone(this, key, Tracker.TARAWIH)
         val card = LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
-            background = Ui.rounded(this@MainActivity, Color.parseColor("#FBF3E4"), 16)
+            background = Ui.rounded(this@MainActivity, Ui.SUN_BG, 16)
             setPadding(dp(8), dp(12), dp(18), dp(12))
             setOnClickListener { Tracker.toggle(this@MainActivity, key, Tracker.TARAWIH); refresh() }
         }
@@ -443,7 +435,7 @@ class MainActivity : Activity() {
                 if (done) setColor(Ui.GREEN) else setStroke(dp(2), Ui.MUTED)
             }
         }, LinearLayout.LayoutParams(dp(30), dp(30)).apply { marginEnd = dp(12) })
-        card.addView(Ui.text(this, "🌙 " + getString(R.string.tarawih), 17f, Color.parseColor("#8A5A00"), true),
+        card.addView(Ui.text(this, "🌙 " + getString(R.string.tarawih), 17f, Ui.SUN_TEXT, true),
             LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         return LinearLayout(this).apply { setPadding(0, dp(4), 0, dp(4)); addView(card, MATCH_PARENT, WRAP_CONTENT) }
     }
@@ -451,15 +443,15 @@ class MainActivity : Activity() {
     private fun sunCard(icon: Int, title: String, time: String): View {
         val card = LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
-            background = Ui.rounded(this@MainActivity, Color.parseColor("#FBF3E4"), 16)
+            background = Ui.rounded(this@MainActivity, Ui.SUN_BG, 16)
             setPadding(dp(18), dp(10), dp(18), dp(10))
         }
-        card.addView(Ui.text(this, title, 15f, Color.parseColor("#8A5A00"), true).apply {
+        card.addView(Ui.text(this, title, 15f, Ui.SUN_TEXT, true).apply {
             setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0)
             compoundDrawablePadding = dp(10)
             gravity = Gravity.CENTER_VERTICAL
         }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-        card.addView(Ui.text(this, time, 16f, Color.parseColor("#8A5A00"), true))
+        card.addView(Ui.text(this, time, 16f, Ui.SUN_TEXT, true))
         return LinearLayout(this).apply { setPadding(0, dp(4), 0, dp(4)); addView(card, MATCH_PARENT, WRAP_CONTENT) }
     }
 
@@ -492,7 +484,7 @@ class MainActivity : Activity() {
             val m = modes[which]
             if (m == SoundMode.CUSTOM) { chooseOwnSound(i); return@choose }
             prefs.setSound(i, m)
-            if (m != SoundMode.OFF) { askNotifications(); editBefore(i) }
+            if (m != SoundMode.OFF) askNotifications()
             refresh()
         }
     }
@@ -562,19 +554,7 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun editBefore(i: Int) {
-        val opts = Prayers.BEFORE_OPTIONS
-        AlertDialog.Builder(this)
-            .setTitle(getString(R.string.dlg_before_title, Prayers.name(this, i)))
-            .setSingleChoiceItems(opts.map { beforeLabel(this, it) }.toTypedArray(),
-                opts.indexOf(prefs.before(i)).coerceAtLeast(0)) { d, which ->
-                prefs.setBefore(i, opts[which]); d.dismiss(); refresh()
-            }
-            .show()
-    }
-
     companion object {
-        private val LATE = Color.parseColor("#E08A1E")
         private const val REQ_NOTIF = 1
         private const val REQ_FILE = 5
         fun beforeLabel(c: Context, m: Int): String =

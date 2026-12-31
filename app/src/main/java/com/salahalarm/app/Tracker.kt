@@ -63,24 +63,6 @@ object Tracker {
     }
 
     /** Text summary of the last 7 days, for sharing. */
-    fun weekText(c: Context): String {
-        val cal = Calendar.getInstance()
-        var done = 0
-        val lines = StringBuilder()
-        val days = java.text.SimpleDateFormat("EEE d MMM", c.resources.configuration.locales[0])
-        val rows = mutableListOf<String>()
-        repeat(7) {
-            val k = key(cal)
-            val n = count(c, k)
-            done += n
-            rows.add("${days.format(cal.time)}: ${"✅".repeat(n)}${"▫️".repeat(5 - n)} $n/5")
-            cal.add(Calendar.DAY_OF_YEAR, -1)
-        }
-        rows.reversed().forEach { lines.append(it).append('\n') }
-        return c.getString(R.string.share_text, done, lines.toString())
-    }
-
-    /** Full days (all 5) in a row, ending today (or yesterday if today isn't complete yet). */
     fun streak(c: Context): Int {
         val cal = Calendar.getInstance()
         if (count(c, key(cal)) < 5) cal.add(Calendar.DAY_OF_YEAR, -1)

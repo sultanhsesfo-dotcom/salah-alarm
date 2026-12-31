@@ -64,7 +64,7 @@ class AlarmActivity : Activity() {
             text = getString(R.string.stop)
             textSize = 22f
             isAllCaps = false
-            setTextColor(Ui.GREEN_DARK)
+            setTextColor(Ui.TITLE)
             background = Ui.rounded(this@AlarmActivity, Color.WHITE, 40)
             setOnClickListener {
                 startService(Intent(this@AlarmActivity, PlayerService::class.java).setAction(PlayerService.ACTION_STOP))

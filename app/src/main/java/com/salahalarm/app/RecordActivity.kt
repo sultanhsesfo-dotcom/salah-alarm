@@ -25,14 +25,14 @@ class RecordActivity : Activity() {
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Lang.wrap(newBase))
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        Ui.applyTheme(this)
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Ui.GREEN_DARK
         col = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Ui.BG)
             setPadding(dp(16), dp(16), dp(16), dp(32))
         }
-        setContentView(ScrollView(this).apply { setBackgroundColor(Ui.BG); addView(col, MATCH_PARENT, WRAP_CONTENT) })
+        setContentView(Ui.screen(this, ScrollView(this).apply { setBackgroundColor(Ui.BG); addView(col, MATCH_PARENT, WRAP_CONTENT) }, Ui.Tab.RECORD))
         render()
     }
 
@@ -42,16 +42,11 @@ class RecordActivity : Activity() {
 
     private val FULL = Color.parseColor("#2E7D4F")
     private val SOME = Color.parseColor("#F2B233")
-    private val NONE = Color.parseColor("#E4E8E5")
+    private val NONE get() = if (Ui.dark) Color.parseColor("#2A3530") else Color.parseColor("#E4E8E5")
 
     private fun render() {
         col.removeAllViews()
-        val bar = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        bar.addView(Ui.text(this, "‹", 30f, Ui.GREEN_DARK, true).apply {
-            setPadding(dp(4), 0, dp(16), dp(4)); setOnClickListener { finish() }
-        })
-        bar.addView(Ui.text(this, getString(R.string.record_title), 22f, Ui.GREEN_DARK, true))
-        col.addView(bar)
+        col.addView(Ui.titleBar(this, getString(R.string.record_title), back = false))
 
         // Summary card
         val (done, possible) = Tracker.monthTotals(this, shown.get(Calendar.YEAR), shown.get(Calendar.MONTH))
@@ -116,7 +111,7 @@ class RecordActivity : Activity() {
             val day = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                background = Ui.rounded(this@RecordActivity, bg, 12, if (isToday) Ui.GREEN_DARK else null)
+                background = Ui.rounded(this@RecordActivity, bg, 12, if (isToday) Ui.TITLE else null)
                 if (!future) {
                     val dayCal = cal.clone() as Calendar
                     setOnClickListener { editDay(dayCal) }
@@ -148,20 +143,74 @@ class RecordActivity : Activity() {
             gravity = Gravity.CENTER; setPadding(0, dp(10), 0, 0)
         })
 
-        // Share the last 7 days (e.g. with family on WhatsApp)
-        col.addView(android.widget.Button(this).apply {
-            text = getString(R.string.share_week)
-            isAllCaps = false
-            setTextColor(Color.WHITE)
-            background = Ui.rounded(this@RecordActivity, Ui.GREEN, 24)
-            setOnClickListener {
-                val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
-                    type = "text/plain"
-                    putExtra(android.content.Intent.EXTRA_TEXT, Tracker.weekText(this@RecordActivity))
-                }
-                startActivity(android.content.Intent.createChooser(send, getString(R.string.share_week)))
-            }
-        }, LinearLayout.LayoutParams(MATCH_PARENT, dp(48)).apply { topMargin = dp(16) })
+        dashboard()
+    }
+
+    /** My dashboard: last 7 days, each prayer this month, on time vs late. Stays on the phone. */
+    private fun dashboard() {
+        col.addView(Ui.text(this, getString(R.string.dashboard).uppercase(), 12f, Ui.GREEN, true).apply { setPadding(dp(4), dp(22), 0, dp(6)) })
+
+        // Last 7 days
+        val week = Ui.card(this)
+        week.addView(Ui.text(this, getString(R.string.last_7_days), 15f, Ui.TITLE, true))
+        val bars = LinearLayout(this).apply { gravity = Gravity.BOTTOM; setPadding(0, dp(10), 0, 0) }
+        val shortDays = DateFormatSymbols.getInstance(resources.configuration.locales[0]).shortWeekdays
+        for (k in 6 downTo 0) {
+            val day = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -k) }
+            val n = Tracker.count(this, Tracker.key(day))
+            val colm = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM }
+            colm.addView(Ui.text(this, "$n", 11f, Ui.MUTED, true).apply { gravity = Gravity.CENTER })
+            colm.addView(View(this).apply { background = Ui.rounded(this@RecordActivity, if (n == 5) FULL else if (n > 0) SOME else NONE, 6) },
+                LinearLayout.LayoutParams(dp(22), dp(8 + n * 16)))
+            colm.addView(Ui.text(this, shortDays[day.get(Calendar.DAY_OF_WEEK)], 11f, Ui.MUTED).apply { gravity = Gravity.CENTER })
+            bars.addView(colm, LinearLayout.LayoutParams(0, dp(130), 1f))
+        }
+        week.addView(bars)
+        col.addView(Ui.spaced(this, week, 5))
+
+        // Each prayer this month
+        val y = shown.get(Calendar.YEAR); val m = shown.get(Calendar.MONTH)
+        val now = Calendar.getInstance()
+        val cal = Calendar.getInstance().apply { set(y, m, 1) }
+        val last = if (y == now.get(Calendar.YEAR) && m == now.get(Calendar.MONTH)) now.get(Calendar.DAY_OF_MONTH) else cal.getActualMaximum(Calendar.DAY_OF_MONTH)
+        val done = IntArray(5); val late = IntArray(5)
+        for (d in 1..last) {
+            cal.set(Calendar.DAY_OF_MONTH, d)
+            val key = Tracker.key(cal)
+            for (p in 0..4) if (Tracker.isDone(this, key, p)) { done[p]++; if (Tracker.isLate(this, key, p)) late[p]++ }
+        }
+        val per = Ui.card(this)
+        per.addView(Ui.text(this, getString(R.string.each_prayer_month), 15f, Ui.TITLE, true))
+        for (p in 0..4) {
+            val pct = if (last > 0) done[p] * 100 / last else 0
+            val r = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(8), 0, 0) }
+            r.addView(Ui.text(this, Prayers.name(this, p), 14f, Ui.TEXT, true), LinearLayout.LayoutParams(dp(80), WRAP_CONTENT))
+            val track = LinearLayout(this).apply { background = Ui.rounded(this@RecordActivity, NONE, 6) }
+            track.addView(View(this).apply { background = Ui.rounded(this@RecordActivity, Ui.GREEN, 6) },
+                LinearLayout.LayoutParams(0, dp(12), pct.coerceAtLeast(0).toFloat()))
+            track.addView(View(this), LinearLayout.LayoutParams(0, dp(12), (100 - pct).toFloat()))
+            r.addView(track, LinearLayout.LayoutParams(0, dp(12), 1f))
+            r.addView(Ui.text(this, "$pct%", 13f, Ui.MUTED, true).apply { gravity = Gravity.END }, LinearLayout.LayoutParams(dp(48), WRAP_CONTENT))
+            per.addView(r)
+        }
+        col.addView(Ui.spaced(this, per, 5))
+
+        // On time vs late
+        val tot = done.sum(); val lt = late.sum()
+        val ot = Ui.card(this)
+        ot.addView(Ui.text(this, getString(R.string.on_time_vs_late), 15f, Ui.TITLE, true))
+        val r = LinearLayout(this).apply { setPadding(0, dp(8), 0, 0) }
+        fun stat(v: Int, label: String, color: Int) = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(Ui.text(this@RecordActivity, "$v", 26f, color, true))
+            addView(Ui.text(this@RecordActivity, label, 12f, Ui.MUTED))
+        }
+        r.addView(stat(tot - lt, getString(R.string.tick_on_time), Ui.GREEN), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        r.addView(stat(lt, getString(R.string.tick_late), Ui.LATE), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        r.addView(stat(last * 5 - tot, getString(R.string.not_marked), Ui.MUTED), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        ot.addView(r)
+        col.addView(Ui.spaced(this, ot, 5))
+        col.addView(Ui.text(this, getString(R.string.dashboard_private), 12f, Ui.MUTED).apply { gravity = Gravity.CENTER; setPadding(0, dp(8), 0, 0) })
     }
 
     /** Tick or untick the five prayers of one day. */

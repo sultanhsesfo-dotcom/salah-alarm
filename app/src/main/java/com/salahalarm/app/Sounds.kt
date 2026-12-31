@@ -21,7 +21,7 @@ object Sounds {
             else -> R.raw.mishary_adhan
         })
         SoundMode.TAKBIR -> rawUri(c, if (voice == "NASSER") R.raw.takbir_nasser else R.raw.takbir_mishary)
-        SoundMode.SOFT -> rawUri(c, R.raw.sheikh_reminder)
+        SoundMode.SOFT -> sheikhRes(c).takeIf { it != 0 }?.let { rawUri(c, it) }
         SoundMode.SON -> sonRes(c).takeIf { it != 0 }?.let { rawUri(c, it) }
         SoundMode.SILENT, SoundMode.OFF -> null
     }
@@ -29,6 +29,10 @@ object Sounds {
     /** The son's reminder exists only in the family version. */
     fun sonRes(c: Context): Int = c.resources.getIdentifier("son_reminder", "raw", c.packageName)
     fun hasSon(c: Context) = sonRes(c) != 0
+
+    /** The Sheikh's reminder is also only in the family version (no public permission yet). */
+    fun sheikhRes(c: Context): Int = c.resources.getIdentifier("sheikh_reminder", "raw", c.packageName)
+    fun hasSheikh(c: Context) = sheikhRes(c) != 0
 
     /** Always-available fallback if a file is missing. */
     fun fallback(c: Context): Uri = uri(c, SoundMode.TAKBIR, 1)!!

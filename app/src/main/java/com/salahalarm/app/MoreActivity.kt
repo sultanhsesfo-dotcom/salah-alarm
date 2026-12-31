@@ -29,6 +29,7 @@ class MoreActivity : Activity() {
         val col = Ui.column(this)
         col.addView(Ui.titleBar(this, getString(R.string.tab_more), back = false))
         val items = listOf(
+            Triple("⚙", R.string.settings, Intent(this, SettingsActivity::class.java)),
             Triple("📿", R.string.tasbih, Intent(this, TasbihActivity::class.java)),
             Triple("🧭", R.string.qibla, Intent(this, QiblaActivity::class.java)),
             Triple("🗓", R.string.islamic_calendar, Intent(this, CalendarActivity::class.java)),
@@ -39,7 +40,6 @@ class MoreActivity : Activity() {
             Triple("💰", R.string.zakat, Intent(this, ZakatActivity::class.java)),
             Triple("🤝", R.string.greetings, ContentActivity.intent(this, "greetings")),
             Triple("📜", R.string.hadith, ContentActivity.intent(this, "hadith")),
-            Triple("⚙", R.string.settings, Intent(this, SettingsActivity::class.java)),
         )
         var row: LinearLayout? = null
         items.forEachIndexed { i, (icon, label, intent) ->

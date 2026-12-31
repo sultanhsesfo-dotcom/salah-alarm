@@ -115,6 +115,12 @@ class MainActivity : Activity() {
         bar.addView(Ui.text(this, getString(R.string.app_name), 20f, Ui.TITLE, true).apply {
             maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
         }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        bar.addView(Ui.text(this, "⚙", 22f, Ui.TITLE).apply {
+            gravity = Gravity.CENTER
+            background = Ui.rounded(this@MainActivity, Ui.CARD, 22)
+            contentDescription = getString(R.string.settings)
+            setOnClickListener { startActivity(Intent(this@MainActivity, SettingsActivity::class.java)) }
+        }, LinearLayout.LayoutParams(dp(44), dp(44)))
         root.addView(bar)
 
         dateLine = Ui.text(this, "", 14f, Ui.MUTED)

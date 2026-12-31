@@ -112,6 +112,14 @@ class MainActivity : Activity() {
         bar.addView(Ui.text(this, getString(R.string.app_name), 22f, Ui.GREEN_DARK, true),
             LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         bar.addView(TextView(this).apply {
+            text = "📅"
+            textSize = 20f
+            gravity = Gravity.CENTER
+            background = Ui.rounded(this@MainActivity, Ui.CARD, 24)
+            contentDescription = getString(R.string.record_title)
+            setOnClickListener { startActivity(Intent(this@MainActivity, RecordActivity::class.java)) }
+        }, LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginEnd = dp(8) })
+        bar.addView(TextView(this).apply {
             text = "🧭"
             textSize = 20f
             gravity = Gravity.CENTER
@@ -325,8 +333,26 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             background = if (isNext) Ui.rounded(this@MainActivity, Ui.NEXT_BG, 16, Ui.GREEN)
             else Ui.rounded(this@MainActivity, Ui.CARD, 16)
-            setPadding(dp(18), dp(12), dp(8), dp(12))
+            setPadding(if (dayOffset == 0) dp(8) else dp(18), dp(12), dp(8), dp(12))
             setOnClickListener { editPrayer(i) }
+        }
+        // Tick: "I have prayed this" (today only)
+        if (dayOffset == 0) {
+            val done = Tracker.isDone(this, Tracker.todayKey(), i)
+            card.addView(TextView(this).apply {
+                text = if (done) "✓" else ""
+                textSize = 16f
+                gravity = Gravity.CENTER
+                setTextColor(Color.WHITE)
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                background = if (done) android.graphics.drawable.GradientDrawable().apply {
+                    shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(Ui.GREEN)
+                } else android.graphics.drawable.GradientDrawable().apply {
+                    shape = android.graphics.drawable.GradientDrawable.OVAL; setStroke(dp(2), Ui.MUTED)
+                }
+                contentDescription = getString(R.string.mark_prayed)
+                setOnClickListener { Tracker.toggle(this@MainActivity, Tracker.todayKey(), i); refresh() }
+            }, LinearLayout.LayoutParams(dp(30), dp(30)).apply { marginEnd = dp(12) })
         }
         val left = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         left.addView(Ui.text(this, Prayers.name(this, i), 18f, Ui.TEXT, true))

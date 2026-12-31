@@ -46,6 +46,15 @@ class PlayerService : Service() {
             stopEverything(remove = true)
             return START_NOT_STICKY
         }
+        if (intent?.action == ACTION_DONE) {
+            // "Prayed" from the notification: tick it in the prayer record and stop the sound
+            val p = intent.getIntExtra(Scheduler.EXTRA_PRAYER, -1)
+            val t = intent.getLongExtra(Scheduler.EXTRA_PRAYER_TIME, System.currentTimeMillis())
+            if (p in 0..4) Tracker.set(this, Tracker.keyOf(t), p, true)
+            getSystemService(NotificationManager::class.java).cancel(NOTIF_ID + 1)
+            stopEverything(remove = true)
+            return START_NOT_STICKY
+        }
         val prayer = intent?.getIntExtra(Scheduler.EXTRA_PRAYER, -1) ?: -1
         val prayerTime = intent?.getLongExtra(Scheduler.EXTRA_PRAYER_TIME, 0L) ?: 0L
 
@@ -140,6 +149,7 @@ class PlayerService : Service() {
 
     companion object {
         const val ACTION_STOP = "com.salahalarm.app.STOP"
+        const val ACTION_DONE = "com.salahalarm.app.DONE"
         const val ACTION_FINISHED = "com.salahalarm.app.FINISHED"
         private const val CHANNEL = "salah_alarm_v2"
         private const val NOTIF_ID = 7
@@ -180,6 +190,14 @@ class PlayerService : Service() {
                 .setContentText(body)
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setAutoCancel(true)
+            if (prayer in 0..4) {
+                val done = PendingIntent.getService(
+                    c, 4, Intent(c, PlayerService::class.java).setAction(ACTION_DONE)
+                        .putExtra(Scheduler.EXTRA_PRAYER, prayer).putExtra(Scheduler.EXTRA_PRAYER_TIME, prayerTime),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                b.addAction(Notification.Action.Builder(null as android.graphics.drawable.Icon?, c.getString(R.string.prayed_action), done).build())
+            }
             if (playing) {
                 val stop = PendingIntent.getService(
                     c, 2, Intent(c, PlayerService::class.java).setAction(ACTION_STOP),

@@ -84,4 +84,13 @@
     <string name="show_sheikh">ஷேக் ஹுசைன் மன்பயீ நினைவூட்டல்</string>
     <string name="show_sheikh_sub">ஒலிப் பட்டியலில் காட்டு</string>
     <string name="sound_son">குடும்ப நினைவூட்டல்</string>
+    <string name="record_title">தொழுகைப் பதிவு</string>
+    <string name="record_month_total">இந்த மாதம்: %2$d-ல் %1$d தொழுகைகள்</string>
+    <string name="record_streak">தொடர்ச்சியான முழு நாட்கள்: %1$d</string>
+    <string name="record_all5">5-ம்</string>
+    <string name="record_some">சில</string>
+    <string name="record_none">எதுவும் இல்லை</string>
+    <string name="record_hint">நீங்கள் தொழுத தொழுகைகளைக் குறிக்க, ஒரு நாளைத் தொடவும்.</string>
+    <string name="mark_prayed">தொழுததாகக் குறி</string>
+    <string name="prayed_action">தொழுதேன் ✓</string>
 </resources>

@@ -85,4 +85,13 @@
     <string name="show_sheikh">Sheikh Hussain Manbai reminder</string>
     <string name="show_sheikh_sub">Show in the sound list</string>
     <string name="sound_son">Family reminder</string>
+    <string name="record_title">Prayer record</string>
+    <string name="record_month_total">This month: %1$d of %2$d prayers</string>
+    <string name="record_streak">Full days in a row: %1$d</string>
+    <string name="record_all5">All 5</string>
+    <string name="record_some">Some</string>
+    <string name="record_none">None</string>
+    <string name="record_hint">Tap a day to tick the prayers you prayed.</string>
+    <string name="mark_prayed">Mark as prayed</string>
+    <string name="prayed_action">Prayed ✓</string>
 </resources>
